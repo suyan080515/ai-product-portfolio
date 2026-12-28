@@ -56,6 +56,9 @@ article>div{padding:10px 10px 10px 26px}
 article p,.upgrade p,details{font-size:15px;margin-top:12px;color:#505866}
 summary{color:var(--accent)}
 .zoom{position:relative}
+@media(min-width:851px){
+.paper article .zoom img{aspect-ratio:1280/684;max-height:320px;object-fit:cover;object-position:right center}
+}
 .zoom:after{content:'⤢ 放大';position:absolute;bottom:10px;right:10px;background:#172444db;color:white;border-radius:18px;padding:4px 14px;font-size:13px}
 dialog{max-width:96vw;max-height:95dvh;border:none;border-radius:16px;padding:0}
 dialog img{width:auto;max-width:100%;max-height:92dvh}
@@ -96,6 +99,24 @@ article>div{padding:0 4px 8px}
 .features div{padding:12px}
 .features svg{display:block;margin-bottom:6px}
 }
+@media(max-width:640px){
+.chapters{gap:6px}
+.chapters button{border-radius:14px;font-size:clamp(11px,3vw,13px);padding:9px 2px}
+.chapters b{display:block;font-size:12px}
+.chapters span{display:none}
+.features{gap:5px}
+.features div{padding:10px 4px;font-size:13px;border-radius:12px}
+.features small{font-size:clamp(11px,2.85vw,13px)}
+}
+@media(max-width:355px){
+.chapters{grid-template-columns:1fr}
+}
+@media(max-width:375px){
+.features{grid-template-columns:1fr}
+.features div{display:flex;align-items:center;padding:8px}
+.features small{margin:0 0 0 auto}
+.features svg{margin-bottom:0}
+}
 @media(max-width:600px){
 nav,.row{gap:6px;font-size:12px}
 nav strong,.forge nav strong{font-size:14px;gap:5px}
@@ -104,15 +125,9 @@ nav svg{width:21px}
 .forge main,.paper main{padding-top:36px}
 .forge h1{font-size:29px}
 .forge h1 span{display:block}
-.chapters{gap:6px}
-.chapters button{border-radius:14px;font-size:12px}
-.chapters b{display:block;font-size:12px}
 .covers{gap:12px}
 #play{padding-top:44px}
 .paper section{margin:38px 0}
-.features{gap:5px}
-.features div{padding:10px 6px;font-size:13px;border-radius:12px}
-.features small{font-size:11px}
 .paper h2{font-size:21px;margin-bottom:16px}
 h3{font-size:17px}
 article{padding:9px}
