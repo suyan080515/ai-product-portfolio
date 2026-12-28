@@ -1,0 +1,13 @@
+.env
+.env.*
+.cache/
+*.log
+node_modules/
+tmp/
+.DS_Store
+Thumbs.db
+*.dpapi
+*.pem
+*.key
+*.local.*
+_backup*/

@@ -1,0 +1,53 @@
+/* The portfolio version keeps the original game artwork and interaction model. */
+:root[data-theme="light"]{--bg:#faf9f6;--surface:white;--sub:#f3f2ee;--fg:#18181b;--muted:#52525b;--border:#dfddd5;--gold:#1d4ed8;--primary:#1d4ed8;--pale:#18181b;--select:#eff6ff}
+body{min-height:0;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
+:root[data-theme=light] .btn.primary,:root[data-theme=light] .btn.accent{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+:root[data-theme=light] .btn.primary:hover{background:#1e40af}
+:root[data-theme=light] .choice-card.selected{box-shadow:0 0 0 2px var(--gold);border-color:#fff;background:#eff6ff}
+:root[data-theme=light] .choice-card.selected .tick{color:white;background:#1d4ed8}
+:root[data-theme=light] .choice-card:not(.selected){box-shadow:none}
+:root[data-theme=light] .choice-card:hover{border-color:#1d4ed8;transform:none}
+:root[data-theme=light] .step-tab.active b{box-shadow:none}
+:root[data-theme=light] .choice-card .choice-name{color:var(--fg)}
+:root[data-theme=light] .rule-choice .edge{color:#9f3326}
+:root[data-theme=light] .rule-choice .signature-name{color:#1749be}
+:root[data-theme=light] .step-sep{background:var(--border)}
+:root[data-theme=light] .choice-card .emblem{background:#f3f2ee}
+:root[data-theme=light] .choice-card .emblem svg{color:#1d4ed8;filter:none}
+:root[data-theme=light] .emblem .letter-tag{color:#1d4ed8;background:white;border-color:#d8e3ff}
+:root[data-theme=light] .brand{color:#18181b}
+:root[data-theme=light] .revise-log{background:#f8f8f6}
+.topbar{height:52px;padding:0 3%}
+.wizard-shell{padding:9px 0 10px;width:94%}
+.stepper,.rule-step .stepper{margin:8px auto 14px}
+.step-tab b{font-family:inherit}
+.wizard-footer{justify-content:space-between;margin:20px 0 10px}
+.choice-card{border-radius:10px}
+.choice-desc{font-size:14px}
+#twistInput{height:40px;min-height:0}
+.btn{border-radius:8px}
+.studio-shell{margin:12px auto}
+:root[data-theme=light] .chip{color:#1e40af;background:#eff6ff}
+:root[data-theme=light] #ruleHint{color:#334155}
+:root[data-theme=light] .log-item.ai-patch,:root[data-theme=light] .log-item.ai-answer{color:#21513b}
+:root[data-theme=light] .btn.ghost{color:#333;background:white;border:1px solid #ddd}
+:root[data-theme=light] .difficulty select{color:#18181b;background:#fff}
+:root[data-theme=light] .link-btn{color:#1d4ed8}
+@media(min-width:941px){.choice-visual{aspect-ratio:1.5}.rule-choice .emblem{height:86px}.step-title{font-size:19px}}
+@media(max-width:640px){.wizard-footer{justify-content:center;flex-wrap:wrap;gap:8px}.step-tab{gap:3px;font-size:12px}.rule-step .rule-choice{min-height:108px}.wizard-shell{width:92%}.choice-desc{font-size:12px}}
+
+body{background:var(--bg);display:flow-root}
+.topbar{background:var(--surface)}
+#btnWizNext{margin-left:auto;box-shadow:none}
+.btn.primary,.btn.accent{box-shadow:none}
+.wizard-footer #btnWizPrev[hidden]~#btnWizNext{margin-right:auto}
+@media(max-width:940px){
+  .copilot-column,.copilot-column.open{position:static;box-shadow:none;margin-top:12px}
+  .copilot-column.open .panel-card{max-height:none;border-radius:10px}
+  .studio-shell{padding-bottom:0}
+  .revise-log{height:176px}
+}
+#autoArtLabel[hidden],#illustrations[hidden]{display:none}
+#autoArtLabel{font-size:13px}
+#connect[aria-pressed=true]{color:#16834e}
+@media(max-width:600px){.topbar{height:auto;min-height:52px;flex-wrap:wrap;padding-block:6px;gap:5px}.top-actions{gap:5px;flex-wrap:wrap}.topbar .btn{padding-inline:7px;font-size:12px}}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CardForge V4.2 卡牌工坊 · 李智博</title>
+  <meta name="description" content="不写代码也能做卡牌游戏。用四步创作，或直接试玩深夜电台、岁月燃烧、卷王大橘和熔火之门。">
+  <meta property="og:title" content="CardForge V4.2 卡牌工坊 · 李智博">
+  <meta property="og:description" content="不写代码也能做卡牌游戏。用四步创作，或直接试玩深夜电台、岁月燃烧、卷王大橘和熔火之门。">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#FAF9F6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231D4ED8' d='m2 9 14-7 14 7-14 7zM2 13l14 7 14-7v5l-14 7L2 18zM2 21l14 7 14-7v3l-14 7L2 24z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body id="demo-page" data-page="demo">
+  <a class="skip" href="#main">跳至正文</a>
+  <header class="bar"></header>
+  <main class="wrap" id="main">
+    <section class="chapter" id="demo" aria-labelledby="demo-title">
+      <div class="section-head"><h1 class="page-heading" id="demo-title">CardForge V4.2 <span>创作与试玩</span></h1><span id="mode" role="status">离线试玩模式 · 4 套成品与本地工坊</span></div>
+      <p class="lead">选世界、打法和画风，定一条规则，试玩后把游戏导出成 HTML。</p>
+      <div class="tabs" id="game-tabs" role="tablist" aria-label="选择游戏"></div>
+      <div id="game-panel" role="tabpanel">
+        <div class="game-tools">
+          <p id="rule" aria-live="polite"></p>
+          <div><button class="plain" id="reload" hidden><i data-icon="reset"></i>重新加载本局</button>
+          <button id="remix" class="plain" hidden><i data-icon="cards"></i>改编这款</button><a class="plain" id="separate" href="assets/workshop/index.html" target="_blank" rel="noopener noreferrer"><span class="desktop">新窗口全屏试玩</span><span class="mobile">点击全屏试玩</span><i data-icon="external"></i></a></div>
+        </div>
+        <div id="maker"><iframe title="CardForge 四步创作工坊" ></iframe></div>
+        <div id="stage" hidden></div>
+        <div id="remix-stage" hidden></div>
+      </div>
+      <h3>创作与微调</h3>
+      <div class="gallery" id="workshop"></div>
+      <h3>为什么一句话也能做出一局游戏？</h3>
+      <div class="three" id="safeguards"></div>
+    </section>
+  </main>
+  <footer class="wrap"></footer>
+  <dialog aria-label="查看大图" aria-describedby="caption" id="viewer">
+    <div class="light-tools"><span id="caption"></span><div>
+      <button id="zoom" title="切换原图尺寸" aria-label="切换原图尺寸"><i data-icon="zoom"></i></button>
+      <button id="close" title="关闭" aria-label="关闭"><i data-icon="close"></i></button>
+    </div></div>
+    <div class="light-body"></div>
+  </dialog>
+</body>
+</html>
