@@ -24,7 +24,7 @@ video{background:#111827}
 .cta,#full,#stage button{color:var(--accent)}
 .cta{padding:5px 16px;border:1px solid #4df0c856;border-radius:30px;background:#4df0c80d}
 .forge main{padding:44px 0 68px}
-#flagshipVideo{margin-top:28px;aspect-ratio:1280/684;border:1px solid #98edff47;box-shadow:0 15px 65px #0005,0 0 36px #4df0c812}
+#flagshipVideo{margin-top:28px;aspect-ratio:16/9;border:1px solid #98edff47;box-shadow:0 15px 65px #0005,0 0 36px #4df0c812}
 .chapters{display:flex;gap:8px;margin:18px 0 12px}
 .chapters button{flex:auto;padding:10px 4px;border-radius:30px;border:1px solid var(--line);background:#162238;font-size:14px;transition:.2s}
 .chapters b{font:600 .94em monospace;color:#ffcf79}
