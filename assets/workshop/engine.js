@@ -7,6 +7,47 @@ const PERKS={
  cycle:'回旋 · 每回合首次用牌抽牌，返还 1 点能量'
 }
 const escapeText=v=>String(v).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
+// Each silhouette uses a cut gem face and a lighter, offset facet.
+const badges={
+  strike:['M14 62 25 51 18 44 23 39 30 43 60 12 78 8 74 26 43 56 47 64 42 69 35 62 24 73 23 78 13 79 9 70Z','M31 47 76 10 39 55 23 43 16 72 28 56Z'],
+  slash:['M8 58Q24 24 67 10L46 26 54 23Q24 40 8 58ZM17 74Q36 32 80 19L58 36 68 32Q41 50 17 74ZM41 76Q54 53 79 44L57 65 61 59Z','M12 54Q29 24 63 13L34 33ZM20 70Q38 34 77 22L46 44Z'],
+  shatter:['M42 9 10 21 14 45Q16 63 40 77L35 57 42 50 32 42 43 30ZM52 11 78 23 72 49Q68 64 48 76L49 57 58 46 49 41 57 27Z','M16 26 38 15 32 39 26 45 39 53 34 54 19 46ZM57 18 73 25 67 42 53 41Z'],
+  block:['M44 7 78 20 74 46Q70 66 44 80Q18 66 14 46L10 20ZM44 18 22 27 25 46Q29 58 44 68Q60 58 63 46L66 27ZM44 24 60 31 57 45 44 61 31 45 28 31Z','M44 25 44 60 31 45 28 31ZM11 20 44 8 44 16 21 26Z'],
+  heal:['M32 8H56V18L52 22V31Q70 38 69 55A25 25 0 1 1 36 31V22L32 18Z','M37 12H51V16H37ZM40 38H48V49H59V57H48V68H40V57H29V49H40Z'],
+  draw:['M44 8 52 35 78 44 52 51 44 79 36 51 10 44 36 35ZM68 11 71 19 80 22 71 25 68 34 65 25 57 22 65 19Z','M44 9 44 44 36 35ZM44 44 77 44 52 51ZM44 44 44 78 36 51Z'],
+  poison:['M30 9H58L55 19H52V35L77 66Q81 76 70 76H18Q7 76 11 66L36 35V19H32ZM40 20V37L31 49H57L48 37V20Z','M31 58A5 5 0 1 0 41 58 5 5 0 1 0 31 58M46 65A4 4 0 1 0 54 65 4 4 0 1 0 46 65M55 57A2 2 0 1 0 59 57 2 2 0 1 0 55 57'],
+  energy:['M42 6H69L50 34 73 32 26 83 36 51 15 54Z','M43 7H64L35 42 54 41 28 79 37 50 17 53Z'],
+  siphon:['M43 7Q59 30 68 42A27 27 0 1 1 20 42Z','M40 24Q12 53 35 64Q27 52 40 24ZM53 38 56 46 64 49 56 52 53 60 50 52 42 49 50 46Z'],
+  ward:['M44 9 78 21 74 47 44 79 14 47 10 21ZM44 19 23 29 30 47 44 59 58 47 65 29Z','M44 18 54 40 46 37 45 66 42 66 41 37 33 40Z'],
+  thrust:['M11 72 34 35 28 29 78 9 59 59 52 52 20 79Z','M15 71 74 13 46 51 38 49Z'],
+  curse:['M44 7 76 44 44 81 12 44ZM44 18 65 44 44 70 23 44Z','M39 29H49L46 48H42ZM40 54H48V61H40Z']
+}
+let badgeSequence=0
+function cardBadge(card){
+  const has=type=>card.effects.some(e=>e.type===type)
+  const hits=card.effects.filter(e=>e.type==='damage')
+  const name=card.isCurse?'curse':has('poison')?'poison':has('heal')?'heal':has('vulnerable')?'shatter':
+    hits.length>1||hits[0]?.times>1?'slash':has('energy')?'energy':has('self_damage')?'siphon':
+    has('block')?(hits.length||has('draw')?'ward':'block'):hits.length?(has('draw')?'thrust':'strike'):'draw'
+  const [body,facet]=badges[name],id='gem'+(++badgeSequence)
+  return `<svg data-badge="${name}" viewBox="0 0 100 100" aria-hidden="true">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2=".7" y2="1">
+      <stop stop-color="#fff"/><stop offset=".38" stop-color="currentColor"/><stop offset="1" stop-color="#212853"/>
+    </linearGradient></defs>
+    <g fill="none" stroke="currentColor">
+      <circle cx="50" cy="50" r="45" opacity=".36" stroke-dasharray="1 4" stroke-width="3"/>
+      <circle cx="50" cy="50" r="41" opacity=".55"/>
+      <path d="M50 6 88 72H12ZM50 94 12 28H88Z" opacity=".26"/>
+      ${name==='draw'?'<ellipse cx="50" cy="50" rx="47" ry="15" transform="rotate(-32 50 50)" stroke-width="2"/>':''}
+    </g>
+    <g transform="translate(8 8) scale(.95)" stroke-linejoin="round">
+      <path d="${body}" fill="url(#${id})" stroke="#dcfaff" stroke-width="1.15" fill-rule="evenodd"/>
+      <path d="${facet}" fill="#fff" opacity=".77"/>
+    </g>
+    <path d="M16 16l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM79 68l1 5 5 1-5 1-1 5-1-5-5-1 5-1Z" fill="white"/>
+  </svg>`
+}
+
 const fixedArt={cat_claw:9,cat_coffee:8,cat_combo:9,cat_burst:0,cat_notes:3,cat_shortcut:9,cat_nap:8,xx_cauldron:11,xx_venom:2,xx_elixir:10,xx_breath:10,xx_mist:11}
 const genericTiles=[0,1,2,3]
 const themedArt={campus:[8,9,3],cyberpunk:[1,3,0],xianxia:[10,11,0],fantasy:[3,0,1]}
@@ -113,6 +154,7 @@ export class RoguelikeCardEngine {
   }
 
   loadGame(config, artUrls = {},preset='') {
+    this.freshCardIds.clear()
     this.preset=preset
     this.config = structuredClone(config)
     this.artUrls = { ...artUrls }
@@ -349,7 +391,7 @@ export class RoguelikeCardEngine {
       (t.at==='min'?1-pct:pct)+1e-9>=t.warningRatio
     const stat={attack_bonus:'攻击',block_bonus:'护盾',poison_bonus:'中毒'}[a.stat]
     const value=gold?n+' 金':n+' / '+max+' '+r.unit
-    return '<button type="button" data-cmd="mechanic" class="meter'+(warning?' danger':'')+'" style="--accent:'+r.accent+'"><span><b>'+r.icon+' '+r.name+' '+value+'</b><strong>'+stat+' +'+this.ruleBonus(a.stat)+'</strong></span><i><em style="width:'+pct*100+'%"></em></i></button>'
+    return '<button type="button" data-cmd="mechanic" class="meter'+(warning?' danger':'')+'" style="--accent:'+r.accent+'"><span><b>'+r.icon+' '+r.name+' '+value+'</b>'+(a.stat==='attack_bonus'?this.attackTag():'<strong>'+stat+' +'+this.ruleBonus(a.stat)+'</strong>')+'</span><i><em style="width:'+pct*100+'%"></em></i></button>'
   }
   openRestart(){
     this.panel='restart'
@@ -544,12 +586,12 @@ export class RoguelikeCardEngine {
 
   flushEffects(){
     const totals={hero:0,enemy:0}
-    for(const {side,cls,text,color} of this.animations){
+    for(const {side,cls,text,color} of this.animations){
       const unit=this.root.querySelector('[data-side="'+side+'"]')
       if(cls){unit.classList.add(cls);continue}
       const item=document.createElement('b')
       item.className='float-num'
-      item.style.color=color
+      item.style.color=/岁/.test(text)?'#ffdb78':color
       item.style.top=(34+totals[side]++*14)+'%'
       item.textContent=text
       unit.append(item)
@@ -565,6 +607,13 @@ export class RoguelikeCardEngine {
       e.raging=true
       this.spawnFloat('enemy','狂血 +3','#ff9477')
     }
+  }
+  comboBonus(){
+    return this.config.meta.archetypeKey==='combo'?Math.min(2,this.state.played):0
+  }
+  attackTag(){
+    const bonus=this.strikeValue(0,this.comboBonus(),!this.state.attacked)
+    return '<strong class="attack-bonus'+(bonus?' active':'')+'" title="下一段普通攻击，含连击、规则、首击与场地">⚔ 攻击 +'+bonus+'</strong>'
   }
   strikeValue(base,plus,first,resource){
     return base+plus+(first&&this.has('first_atk_plus')?3:0)+this.boost()+this.ruleBonus('attack_bonus',resource)
@@ -625,7 +674,7 @@ export class RoguelikeCardEngine {
     st.hero.energy -= card.cost
     st.hand.splice(handIndex, 1)
     const school=this.config.meta.archetypeKey
-    const plus=school==='combo'?Math.min(2,st.played):0
+    const plus=this.comboBonus()
     st.played++
     if(this.affix('enrage')&&st.played%3===0)st.enrage+=2
     if(this.has('every_4_combo')&&st.played%4===0){
@@ -1114,7 +1163,7 @@ export class RoguelikeCardEngine {
     const chunk=text=>markup?'<span class="stat-text">'+text+'</span>':text
     const safe=txt=>markup?escapeText(txt):txt
     if(card.isCurse)return safe(card.description)
-    const plus=this.config.meta.archetypeKey==='combo'?Math.min(2,s.played):0
+    const plus=this.comboBonus()
     let first=!s.attacked,firstPoison=!s.perk,vulnerable=s.enemy?.vulnerable||0
     let resource=this.meterValue(),gold=s.gold
     const rule=safe(r?.name||'计量')
@@ -1130,7 +1179,7 @@ export class RoguelikeCardEngine {
       }
       if(type==='block')return chunk('护盾 +'+display(v+(inHand?this.ruleBonus('block_bonus',resource):0),v))
       if(type==='poison'){
-        const value=inHand?this.poisonValue(v,firstPoison,resource):v
+        const value=inHand?this.poisonValue(v,firstPoison,resource):v
         firstPoison=false
         return chunk('中毒 '+display(value,v)+' 层')
       }
@@ -1169,21 +1218,43 @@ export class RoguelikeCardEngine {
     if(card.once)parts.push('限一次')
     return parts.join(' · ')
   }
-  renderCardHtml(card, idx, disabled = false, {inHand=false}={}) {
-    const brief=this.cardBrief(card,inHand&&this.state.phase==='player',true)
+  renderCardHtml(card, idx, disabled=false, {inHand=false}={}) {
+    const dynamic=inHand&&this.state.phase==='player'
+    const full=this.cardBrief(card,dynamic,false)
     const fresh=inHand&&this.freshCardIds.has(card.id)
-    const artUrl = card.artSlot ? this.artUrls[card.artSlot] : null
-    const artHtml = artUrl
-      ? `<img src="${escapeText(artUrl)}" alt="" />`
-      : skillPic(card,this.config)
-    return `
-      <button type="button" class="game-card${fresh?' just-added':''} ${card.upgraded?'upgraded':card.isCurse?'cursed':''} ${card.artSlot ? 'signature' : ''}" data-card-idx="${idx}" ${disabled ? 'disabled' : ''}>
-        <span class="card-cost">${card.cost}</span>
-        <div class="card-art" data-slot="${card.artSlot||'none'}">${artHtml}</div>
-        <div class="card-title">${escapeText(card.name)}</div>
-        <div class="card-desc">${brief}</div>
-      </button>
-    `
+    const effects=card.effects.map(e=>e.type)
+    const kind=card.isCurse?'curse':card.artSlot||card.role==='ace'||effects.some(e=>e.startsWith('meter')||e==='gold_damage')?'ace':
+      ['damage','poison'].includes(effects[0])?'attack':effects[0]==='block'?'guard':'skill'
+    const label={attack:'攻击',guard:'护盾',skill:'技巧',ace:'王牌',curse:'干扰'}[kind]
+    const url=card.artSlot&&this.artUrls[card.artSlot]
+    const art=url?'<img src="'+escapeText(url)+'" alt="">':
+      kind==='ace'?skillPic(card,this.config):
+      skillPic(card,this.config)+cardBadge(card)
+    const short=card.isCurse?'本回合受干扰':full
+      .replace(/[^·]*（当前 (\d+) 伤）/g,'伤 $1').replace(/伤害 /g,'伤 ')
+      .replace(/ 回合| 层| 张/g,'').replace(/ \+ /g,'+').replace(/ × /g,'×')
+      .replace(/ · 限一次/,'').replace(/，不足打 6/,'')
+      .replace(/护盾/g,'盾').replace(/能量/g,'能').replace(/回血/g,'疗').replace(/中毒/g,'毒')
+      .split(' · ').slice(0,2).join(' · ')
+    const bonuses=dynamic?[...this.cardBrief(card,true,true).matchAll(/val-up">(\d+)</g)].map(m=>m[1]):[]
+    const preview=escapeText(short).replace(/\d+/g,n=>bonuses.includes(n)?'<b class="val-up">'+n+'</b>':'<b>'+n+'</b>')
+    const info=escapeText(card.name+' · '+full)
+    return `<button type="button" title="${info}" aria-label="${info}" class="game-card${fresh?' just-added':''} ${kind}${card.upgraded?' upgraded':''}" data-card-idx="${idx}" ${disabled?'disabled':''}>
+      <span class="card-cost">${card.cost}</span><span class="card-kind">${label}${card.once||card.exhaust?'<small class="exhaust">消耗</small>':''}</span>
+      <span class="card-art" data-slot="${card.artSlot||'none'}">${art}</span>
+      <span class="card-face"><strong class="card-title">${escapeText(Array.from(card.name).slice(0,6).join(''))}</strong>
+      <span class="card-desc">${preview}</span></span>
+    </button>`
+  }
+
+  launchCard(button){
+    const rect=button.getBoundingClientRect(),ghost=button.cloneNode(true)
+    ghost.removeAttribute('data-card-idx')
+    ghost.classList.add('played')
+    ghost.inert=true
+    Object.assign(ghost.style,{top:rect.y+'px',left:rect.x+'px',width:rect.width+'px',height:rect.height+'px'})
+    document.body.append(ghost)
+    ghost.animate([{transform:'scale(1)'},{transform:'translateY(-125px) scale(.8)',opacity:0}],{duration:270,easing:'ease-out'}).onfinish=()=>ghost.remove()
   }
 
   usedTiles(){
@@ -1377,13 +1448,14 @@ export class RoguelikeCardEngine {
     const enemyArt = st.enemy.useCustomArt ? this.artUrls.boss : null
     const intentObj = this.formatIntent(this.currentIntent())
 
+    const previous=[...this.root.querySelectorAll('.hp-fill,.meter em')].map(el=>el.style.width)
     const heroHpPct = Math.round((st.hero.hp / st.hero.maxHp) * 100)
     const enemyHpPct = Math.round((st.enemy.hp / st.enemy.maxHp) * 100)
 
+    const shieldPill=unit=>unit.block>0?'<span class="shield-pill">盾 '+unit.block+'</span>':''
     const statusPills = unit => [
-      unit.block > 0 ? `<span class="buff-pill block">🛡 ${unit.block}</span>` : '',
-      unit.poison > 0 ? `<span class="buff-pill poison">☠ ${unit.poison}</span>` : '',
-      unit.vulnerable > 0 ? `<span class="buff-pill vuln">💥 易伤 ${unit.vulnerable}</span>` : ''
+      unit.poison > 0 ? `<span class="buff-pill poison">中毒 ${unit.poison}</span>` : '',
+      unit.vulnerable > 0 ? `<span class="buff-pill vuln">易伤 ${unit.vulnerable}</span>` : ''
     ].join('')
 
     let overlayHtml = ''
@@ -1440,9 +1512,9 @@ export class RoguelikeCardEngine {
           </div>
           <div class="stat-plate">
             <div class="name-line"><strong>${escapeText(cfg.hero.name)}</strong></div>
-            <div class="hp-bar"><div class="hp-fill hero" style="width:${heroHpPct}%"></div><div class="hp-text">${st.hero.hp} / ${st.hero.maxHp}</div></div>
+            <div class="health-row"><div class="hp-bar"><div class="hp-fill hero" style="width:${heroHpPct}%"></div><div class="hp-text">${st.hero.hp} / ${st.hero.maxHp}</div><i style="width:${Math.min(100,st.hero.block*100/st.hero.maxHp)}%"></i></div>${shieldPill(st.hero)}</div>
             ${this.ruleBar()}
-            <div class="status-row">${statusPills(st.hero)}</div>
+            <div class="status-row">${st.rule?.scaling?.stat!=='attack_bonus'?this.attackTag():''}${statusPills(st.hero)}</div>
           </div>
         </div>
 
@@ -1458,7 +1530,7 @@ export class RoguelikeCardEngine {
           </div>
           <div class="stat-plate">
             <div class="name-line"><strong>${escapeText(st.enemy.name)}</strong></div>
-            <div class="hp-bar"><div class="hp-fill" style="width:${enemyHpPct}%"></div><div class="hp-text">${st.enemy.hp} / ${st.enemy.maxHp}</div></div>
+            <div class="health-row"><div class="hp-bar"><div class="hp-fill" style="width:${enemyHpPct}%"></div><div class="hp-text">${st.enemy.hp} / ${st.enemy.maxHp}</div><i style="width:${Math.min(100,st.enemy.block*100/st.enemy.maxHp)}%"></i></div>${shieldPill(st.enemy)}</div>
             <div class="status-row">${statusPills(st.enemy)}</div>
             <div class="trait">${[st.enemy.trait.label,...st.enemy.affixes.map(k=>AFFIXES[k])].map(label=>'<button type="button" data-cmd="traits" title="'+label+'">'+label.split(' · ')[0]+'</button>').join('')}</div>
           </div>
@@ -1486,6 +1558,12 @@ export class RoguelikeCardEngine {
     `
 
     this.bindCommands()
+    this.root.querySelectorAll('.hp-fill,.meter em').forEach((bar,i)=>{
+      if(previous[i]&&previous[i]!==bar.style.width){
+        bar.animate([{width:previous[i]},{width:bar.style.width}],{duration:330,easing:'ease-out'})
+        if(bar.closest('.meter'))bar.closest('.meter').animate([{filter:'brightness(2)'},{filter:'none'}],420)
+      }
+    })
     this.flushEffects()
     // Bind events
     if (st.phase === 'reward') {
@@ -1495,9 +1573,10 @@ export class RoguelikeCardEngine {
     } else {
       this.root.querySelectorAll('.hand-cards [data-card-idx]').forEach(btn => {
         const index=Number(btn.dataset.cardIdx),offset=index-(st.hand.length-1)/2
-        btn.style.setProperty('--angle',offset*2.5+'deg')
-        btn.style.setProperty('--lift',Math.abs(offset)*5+'px')
+        btn.style.setProperty('--angle',4*offset/Math.max(1,(st.hand.length-1)/2)+'deg')
+        btn.style.setProperty('--lift',Math.abs(offset)*4+'px')
         if(btn.disabled)return
+        const play=()=>{this.launchCard(btn);this.playCard(index)}
         let moved=false,startY=0
         btn.onpointerdown=e=>{
           if(e.button!==0||!e.isPrimary)return
@@ -1516,9 +1595,9 @@ export class RoguelikeCardEngine {
         btn.onpointercancel=()=>{btn.style.translate='';btn.classList.remove('drag');moved=true}
         btn.onpointerup=e=>{
           btn.style.translate='';btn.classList.remove('drag')
-          if(moved && startY-e.clientY>52)this.playCard(index)
+          if(moved && startY-e.clientY>52)play()
         }
-        btn.onclick=e=>{if(!moved||e.detail===0)this.playCard(index)}
+        btn.onclick=e=>{if(!moved||e.detail===0)play()}
       })
     }
 
@@ -1529,4 +1608,4 @@ export class RoguelikeCardEngine {
     const exportBtn = this.root.querySelector('[data-action="export"]')
     if (exportBtn) exportBtn.addEventListener('click', () => this.onExport())
   }
-}
+}

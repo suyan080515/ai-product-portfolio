@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+<title>Kimi 浏览器「操作录制」体验报告 · 李智博</title>
+</head>
+<body class="paper">
+<header><nav><strong>Kimi 浏览器助手体验报告 <small>· 李智博</small></strong><a download href="assets/kimi-report/Kimi把操作录成技能_产品体验与改版方案.docx">下载详细实测（Word）</a></nav></header>
+<main>
+<h1>Kimi 浏览器<wbr>「操作录制」体验报告</h1>
+<p class="lead">不挑零散 Bug，只看真实干活时工具在哪掉了链子，以及该怎么把工具改顺手。</p>
+<section>
+<h2><em>01</em>现在它已经能做到什么？</h2>
+<div class="features">
+<div><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4zM8 8h8M8 12h8M8 16h4"/></svg><strong>读懂当前页</strong><small>顺手总结论文、长视频与网页</small></div>
+<div><svg viewBox="0 0 24 24"><path d="M4 3l16 9-7 1 4 7-3 1-4-7-4 5z"/></svg><strong>替你点网页</strong><small>自动搜关键词、切筛选、填表单</small></div>
+<div><svg viewBox="0 0 24 24"><path d="M5 4h14v17l-7-5-7 5zM9 9h6"/></svg><strong>记住你的操作</strong><small>演示一遍流程，存成一键技能</small></div>
+</div>
+<video src="assets/videos/clip5_kimi_arxiv_good.mp4" autoplay muted playsinline loop controls></video>
+<p class="caption">实拍亮点：在 arXiv 触发已存技能，Kimi 自动搜词、自动切到标题筛选，并在右侧直接输出中文总结。</p>
+<p class="judgment">单页里的搜索与总结已经很顺；但只要进入「跨页找资料 → 反复复用」的真实场景，下面 3 处立刻会断掉。</p>
+</section>
+<section><h2><em>02</em>哪 3 个真实场景掉了链子？为什么？</h2>
+<article><video src="assets/videos/clip3_kimi_bili_drop.mp4" autoplay muted playsinline loop controls></video>
+<div><h3>一跳新标签页，刚录完的 8 步全没了</h3>
+<p>在 B 站筛完「数据结构」高播放长课，第 8 步点开课程，新标签页里录制栏一片空白。</p>
+<p>从列表到详情，找课还在继续，录制却只跟着原来的页面。</p>
+<details><summary>展开看完整操作过程</summary>在 B 站开始录制，搜「数据结构」，按最多播放排序，筛出 60 分钟以上的课程。点开课程后，原本想接着录总结视频这一步，新页里却看不到前 8 步。</details></div></article>
+<article><video src="assets/videos/clip4_kimi_bili_popups.mp4" autoplay muted playsinline loop controls></video>
+<div><h3>想省 4 下点击，回放却被迫点 5 次「仅这一次」</h3>
+<p>从其他网站启动找课技能，打开 B 站、输入词、搜索和筛选时都弹出确认框。</p>
+<p>普通浏览和付款、删除一样被逐步拦下，用户只能全程盯着。</p>
+<details><summary>展开看完整回放过程</summary>调用已保存的找课技能，依次允许打开网页、输入关键词、执行搜索、切换排序和筛选时长。每次点完「仅这一次」，都要等下一次停顿。</details></div></article>
+<article><button class="zoom" aria-label="放大实拍图"><img src="assets/kimi-report/fig5_hf_overparam.png" alt="Hugging Face 找模型技能的条件设置"></button>
+<div><h3>下次只想换个搜索词，却被问了一堆固定条件</h3>
+<p>在开源模型站录下「找下载量第一的模型」，回放前却要先填模型名。</p>
+<p>工具记住了每次点击，却没分清会变的关键词和固定的筛选习惯。</p>
+<details><summary>展开看理想复用方式</summary>只输入这次想找的任务，例如「图像分类」。沿用下载量从高到低的顺序，打开第一条，让模型名成为搜索结果。</details></div></article>
+</section>
+<section><h2><em>03</em>我会给 Kimi 升级这 3 项工具能力</h2>
+<div class="upgrade">
+<div><h3>把「跟页面录」升级成「跟任务录」</h3>
+<p>点开新标签页就断线重来。</p><p>跨页甚至跨站自动续录，右上角亮出任务包含的页面，点「结束」才算录完。</p></div>
+<div class="panel"><div class="panel-head"><strong><i>K</i> Kimi</strong>操作录制</div>
+<div class="row record"><strong role="status">录制中 · 已串联 2 个页面</strong><button id="stop">结束录制</button></div>
+<div class="flow"><span>1. B 站搜索列表</span> ⟶ <span class="blue">2. 王道数据结构视频页（当前）</span></div>
+</div></div>
+<div class="upgrade">
+<div><h3>把「每步弹窗」升级成「运行前一次确认，只拦危险动作」</h3>
+<p>每走一步弹一次「仅这一次」，人得全程盯着点。</p><p>运行前一次看清动作清单，安全浏览一键跑完，高风险动作再拦人。</p></div>
+<div class="panel"><div class="panel-head"><strong><i>K</i> Kimi</strong>操作录制</div>
+<strong>即将自动执行「B 站找高播放长课」</strong>
+<div class="flow steps"><span>① 打开 B 站</span> → <span>② 搜「Python」</span> → <span>③ 点最多播放</span> → <span>④ 筛 60 分钟以上</span></div>
+<button class="primary" id="allow">仅浏览与筛选 · 一键全程放行</button>
+<small>🔒 遇到登录、发帖、提交表单或付款才会停下来问你</small>
+</div></div>
+<div class="upgrade">
+<div><h3>把「录死步骤」升级成「只问会变的词」</h3>
+<p>把所有条件搅在一起，下次复用不知道改哪项。</p><p>自动标出搜索词让用户勾一下，以后复用只填 1 个词、点 1 下就出结果。</p></div>
+<div class="panel"><div class="panel-head"><strong><i>K</i> Kimi</strong>操作录制</div>
+<strong>录完后点击词块，勾选「下次要换哪一个」：</strong>
+<div class="phrase">去 B 站搜「<button aria-pressed="true">数据结构</button>」，按 <button aria-pressed="false">最多播放</button> + <button aria-pressed="false">60 分钟以上</button> 筛选并打开第 1 条</div>
+<form><div id="count" aria-live="polite"></div><div id="inputs"></div><button class="primary">立刻开跑 →</button><output></output></form>
+</div></div>
+</section>
+<aside><h2>更进一步：从「用户想起来去录」变成「AI 无感记住你的习惯」</h2>
+<div class="panel"><div class="panel-head"><strong><i>K</i> Kimi</strong>操作录制</div>
+<p role="status">✨ 发现你这周第 2 次在 B 站按「最多播放 + 60 分钟以上」挑长课，要不要顺手存成一键技能？</p>
+<button class="primary" id="save">顺手存下来</button> <button id="skip">暂不需要</button></div>
+<strong>真正顺手的工具，不该等用户专门想起「我要做个自动化」，而是在你重复第二次时，轻轻伸出手替你接过去。</strong></aside>
+<footer><a download href="assets/kimi-report/Kimi把操作录成技能_产品体验与改版方案.docx">下载详细实测备份（Word 版）</a>
+<details><summary>查看本次体验覆盖的 7 个真实网站</summary><p>arXiv · 哔哩哔哩 · GitHub · 力扣 · Hugging Face · 中国大学 MOOC · Hacker News</p></details></footer>
+</main>
+<dialog aria-label="实拍图大图"><button aria-label="关闭">×</button></dialog>
+</body></html>

@@ -1,81 +1,37 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>好模型不该让普通人先学怎么提问 · 李智博</title>
-  <meta name="description" content="我做了点选就能玩的卡牌工坊，也实测了 Kimi 浏览器录制。">
-  <meta property="og:title" content="好模型不该让普通人先学怎么提问 · 李智博">
-  <meta property="og:description" content="我做了点选就能玩的卡牌工坊，也实测了 Kimi 浏览器录制。">
-  <meta property="og:type" content="website">
-  <meta name="theme-color" content="#FAF9F6">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231D4ED8' d='m2 9 14-7 14 7-14 7zM2 13l14 7 14-7v5l-14 7L2 18zM2 21l14 7 14-7v3l-14 7L2 24z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+<title>CardForge · 一句话做出能玩的卡牌游戏</title>
+<meta name="theme-color" content="#0b1120">
 </head>
-<body id="index-page" data-page="index">
-  <a class="skip" href="#main">跳至正文</a>
-  <header class="bar"></header>
-  <main class="wrap" id="main">
-    <section class="hero">
-      <div>
-        <p class="identity">李智博 · 湖南师范大学 2025 级 · 寻找 AI 产品实习</p>
-        <h1>好模型不该让普通人<br><em>先学怎么提问</em></h1>
-        <p class="intro">我做了点选就能玩的卡牌工坊，也实测了 Kimi 浏览器录制。</p>
-        <div class="actions">
-          <a class="btn primary" href="demo.html">直接试玩 CardForge <i data-icon="arrow"></i></a>
-          <a class="btn" href="report.html">看 Kimi 体验报告</a>
-        </div>
-      </div>
-      <aside id="work-index" aria-label="作品目录"></aside>
-    </section>
-    <section class="showcase">
-      <h2>我理解的好体验，直接看画面</h2>
-      <div class="pair">
-        <figure>
-          <div class="video-stage"><video src="assets/videos/clip1_cardforge_flow.mp4" autoplay loop muted playsinline preload="metadata" aria-label="四步开打"></video></div>
-          <figcaption><h3>不用写指令，选 4 步直接开打</h3><p>出 1 张牌，老 3 岁。</p></figcaption>
-        </figure>
-        <figure>
-          <div class="video-stage"><video src="assets/videos/clip2_cardforge_tweak.mp4" autoplay loop muted playsinline preload="metadata" aria-label="局内改规则与撤回"></video></div>
-          <figcaption><h3>觉得太难？边玩边改，不满意一键撤回</h3><p>减速，接着玩。</p></figcaption>
-        </figure>
-      </div>
-    </section>
-    <section class="judgments">
-      <h2>什么样的体验配得上顶尖模型？</h2>
-      <div class="three">
-        <article><h3>让用户看样选，别逼他填空</h3>
-          <p>画风易选，难描述。</p>
-          <details><summary>BeforeBuild 的弯路</summary>
-            <p>最早我做了 BeforeBuild，帮人选四张卡片拼出 800 字指令。自己试完才发现，拿完指令还是没东西能玩。</p>
-            <p>后来做 CardForge，干脆把「写指令」拿走。选好世界、打法、画风和规则，直接交出一局能打的牌。</p>
-          </details>
-        </article>
-        <article><h3>脑洞归人，兜底归产品</h3>
-          <p>你定输赢，工坊调难度。</p>
-          <details><summary>看例子</summary>
-            <p>从 20 岁开局，每出一张牌老 3 岁。如果第一场就得连打 27 张牌，玩家连过关的机会都没有。</p>
-            <p>所以开局前先调顺攻防和出牌节奏，让玩家把心思放在该不该多打一张牌上。</p>
-          </details>
-        </article>
-        <article><h3>敢改下一步，是因为保得住上一步</h3>
-          <p>问打法不改牌。</p>
-          <details><summary>问与改</summary>
-            <p>我问「这张牌怎么用」，只想知道怎么打。如果一追问就把整副牌重做，我连问都得小心翼翼。</p>
-            <p>工坊把「问怎么打」和「改这张牌」分开。改完可以撤回，满意后打包成单个文件，发给朋友点开就能玩。</p>
-          </details>
-        </article>
-      </div>
-    </section>
-  </main>
-  <footer class="wrap"></footer>
-  <dialog aria-label="放大查看" aria-describedby="caption" id="viewer">
-    <div class="light-tools"><span id="caption"></span><div>
-      <button id="zoom" title="切换原图尺寸" aria-label="切换原图尺寸"><i data-icon="zoom"></i></button>
-      <button id="close" title="关闭" aria-label="关闭"><i data-icon="close"></i></button>
-    </div></div>
-    <div class="light-body"></div>
-  </dialog>
-</body>
-</html>
+<body class="forge" id="portfolio-home">
+<header><nav>
+<strong><svg viewBox="0 0 32 32" width="30" fill="none" stroke="#4df0c8" stroke-width="2"><rect x="10" y="3" width="17" height="24" rx="3" transform="rotate(10 18 15)"/><path d="M6 8Q1 8 2 12L5 27Q6 31 12 29"/><path fill="#ffcf79" stroke="none" d="m19 7 1.4 6 5 2-5 1.5-2 6-1.4-6-5-2 5-1.5Z"/></svg> CardForge <small>by 李智博</small></strong>
+<a class="cta" href="#play">立刻试玩</a><a target="_blank" rel="noopener" href="https://github.com/suyan080515">GitHub ↗</a>
+</nav></header>
+<main>
+<h1><span>说一句话，用 AI 做出</span><wbr>能玩的卡牌游戏</h1>
+<p class="lead">写下你的脑洞，AI 现场润色规则、画好插画、生成专属卡组；进牌局还能随时对话改牌。</p>
+<video id="flagshipVideo" src="assets/videos/cardforge_ai_flagship_demo.mp4" autoplay loop muted playsinline controls preload="metadata"></video>
+<div class="chapters">
+<button data-time="0" aria-pressed="true"><b>00:00</b> · 🪄 5 字润色成完整规则</button>
+<button data-time="6"><b>00:06</b> · 🚇 跑酷越界智能转译</button>
+<button data-time="11.5"><b>00:11</b> · ✨ 真 AI 造游戏 + 6 张生图</button>
+<button data-time="18"><b>00:18</b> · ⚔️ 实机开打 + 对话现加新牌</button>
+</div>
+<p class="note">以上全程由本地真实大模型与生图实时生成实拍；为防止线上额度被刷爆，下方提供同款引擎的零门槛离线试玩。</p>
+<section id="play"><div class="row"><h2>亲自打两把试试手感</h2><a id="full" href="assets/workshop/index.html" target="_blank" rel="noopener">全屏试玩 ↗</a></div>
+<div class="covers">
+<button data-game="orange-cat"><span>卷王大橘：期末大作战</span></button>
+<button data-game="burning-years"><span>踏云问道：岁月燃烧</span></button>
+<button data-game="midnight-radio"><span>午夜电台</span></button>
+<button data-game="neon"><span>霓虹信使</span></button>
+</div></section>
+</main>
+<section id="stage" hidden><div class="row"><button id="close">← 选其他牌局</button><button id="expand">⛶ 全屏试玩</button></div></section>
+</body></html>

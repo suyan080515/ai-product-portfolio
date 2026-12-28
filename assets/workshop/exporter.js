@@ -54,7 +54,7 @@ export async function exportStandaloneHtml(config, artUrls,presetId='') {
   ])
 
   const {rules,images:inlineArt}=await compactArt(config,artUrls,presetId)
-  const css=cssText.replace(/url\(\.\/(people|worlds|powers|foes)\.png\)/g,'none')+'\n'+rules
+  const css=cssText.replace(/url\(\.?\/(people|worlds|powers|foes)\.png\)/g,'none')+'\n'+rules
 
   const cleanSfx = sfxText.replace(/export\s+const\s+sfx\s*=/, 'const sfx =')
   const cleanEngine = engineText
@@ -145,4 +145,4 @@ ${cleanEngine}
   a.download = `${safeTitle}-CardForge.html`
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1200)
-}
+}

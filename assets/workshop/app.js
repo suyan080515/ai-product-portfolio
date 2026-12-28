@@ -1,41 +1,51 @@
-import {localGame,revise} from './local.js'
-import {THEMES,ARCHETYPES,STYLE_LOCKS} from './styles.js'
-import {interpret} from './interpret.js'
 import { RoguelikeCardEngine } from './engine.js'
 import { sfx } from './sfx.js'
 import { exportStandaloneHtml } from './exporter.js'
 
 const $ = id => document.getElementById(id)
-
-const images = ['cyberpunk','fantasy','xianxia','campus','combo','shield','poison','cycle','dark_ink','anime','pixel','ink_wash']
-const hints=['穿过雨幕，甩掉追踪你的无人机','深入熔岩古堡，挑战守门的巨龙','御剑越过云海，闯入山巅宗门','天黑之后，教室里的怪事才刚开始',
- '每回合从第二张牌起，攻击连击加伤','每次格挡攻击，反弹吸收伤害的 40%','每回合首次下毒，额外施加一层','每回合首次用牌抽牌，返还一点能量',
- '厚重笔触与火光，刻出明暗轮廓','清爽线条与亮色，定格出招瞬间','用像素色块拼出街机时代的冒险','墨色留白，一抹朱砂落在刀锋']
-const sampleTitles=['赛博霓虹都市','奇幻龙堡','东方修仙秘境','校园奇谈','连击爆发','叠甲反击','剧毒消耗','抽牌循环','暗黑厚涂','明快动漫','复古像素','国风水墨']
-function illustration(k) {
- const i=images.indexOf(k)
- return '<div class="picture '+(i<4?'world':'power')+'" style="--x:'+((i<4?i%2:i%4/3)*100)+'%;--y:'+(i<4?Math.floor(i/2)*100:Math.floor((i-4)/4)*50)+'%"></div>'
-}
-const RULE_CHOICES=[
- ['age_burn','岁月燃烧','#ffc16d','每出一张牌 +3 岁，回合末 +2 岁。年龄越大，每段攻击越强，最高 +10。','满 100 岁立即战败','返老还童'],
- ['overheat','过载引擎','#ff835e','每张牌积攒 16 热量，高热提升攻击。每场战斗重新计量。','满 100 承受 10 伤害并清零','极速散热'],
- ['sanity','理智深渊','#c69dff','出牌 −6 理智，受伤再减 9。越接近疯狂，攻击越强。','归零塞入两张干扰牌，回弹 30%','静心冥想'],
- ['gold','黄金法则','#ffdf76','开局 120 金，商店八折。每持有 40 金，每段攻击 +1，最高 +4。','花 25 金打出 20 点伤害','撒币重击']
+const steps = [
+  ['世界','先选个世界',[
+    ['cyberpunk','霓虹都市','雨夜追逐无人机','world',0],
+    ['fantasy','火山龙堡','闯进古龙的熔岩巢','world',1],
+    ['xianxia','云上仙山','御剑踏入云海','world',2],
+    ['campus','午夜教室','晚自习后见幽灵','world',3]
+  ]],
+  ['打法','你想怎么赢？',[
+    ['combo','连击爆发','连出多牌叠伤害','power',0],
+    ['shield','叠甲反击','挡得越多反弹越狠','power',1],
+    ['poison','剧毒消耗','层层叠毒拖垮对手','power',2],
+    ['cycle','疯狂抽牌','抽牌还能回能量','power',3]
+  ]],
+  ['画风','画成什么样？',[
+    ['dark_ink','暗黑哥特','暗影衬着烈焰','power',4],
+    ['anime','赛博炫蓝','蓝色电光与利刃','power',5],
+    ['pixel','复古像素','回到街机时代','power',6],
+    ['ink_wash','国风水墨','一抹朱砂入画','power',7]
+  ]],
+  ['怪规则','加一条怪规则',[
+    ['age_burn','岁月燃烧','出牌老三岁，百岁输','avatar',7,'每出一张牌老 3 岁，回合末老 2 岁，100 岁判负'],
+    ['overheat','过载引擎','热量满格就掉血','foe avatar',1,'每出牌积攒 16 点热量，满 100 受到 10 点伤害并清零'],
+    ['sanity','理智深渊','理智归零添干扰','avatar',2,'出牌掉 6 理智，受伤掉 9 理智，归零塞入两张干扰牌'],
+    ['gold','黄金法则','金币越多攻击越强','power',10,'开局 120 金，每 40 金增加 1 点攻击，最多加 4 点']
+  ]]
 ]
-function ruleEmblem(i){
- const paths=[
-  '<path d="M21 10H59M21 70H59M25 10V18Q25 29 37 38V42Q25 51 25 62V70M55 10V18Q55 29 43 38V42Q55 51 55 62V70"/><path fill="currentColor" d="M31 22H49L40 34ZM30 63L40 52 50 63Z"/><path stroke-dasharray="1 4" d="M40 36V52"/>',
-  '<path d="M34 6H46L49 16 58 19 66 16 73 29 66 37V44L73 52 66 64 57 61 49 65 46 74H34L31 65 22 61 14 64 7 52 14 44V37L7 29 14 16 22 19 31 16Z"/><circle cx="40" cy="40" r="20"/><path fill="currentColor" d="M44 25L28 42H39L36 55 52 37H41Z"/>',
-  '<path d="M6 40Q40 0 74 40Q40 80 6 40ZM40 6V16M22 10L27 20M58 10L53 20M40 64V74M22 70L27 60M58 70L53 60"/><circle cx="40" cy="40" r="14"/><path fill="currentColor" d="M40 30L46 40 40 50 34 40Z"/>',
-  '<circle cx="40" cy="40" r="31"/><circle cx="40" cy="40" r="25" stroke-dasharray="2 4"/><path d="M21 32L32 22H48L59 32 40 59ZM21 32H59M32 22L32 32 40 59 48 32 48 22M32 32L40 22 48 32"/>'
- ]
- return '<svg aria-hidden="true" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+paths[i]+'</svg>'
+const ideas=[
+  '在午夜自习室打牌，每出一张牌老 3 岁，100 岁判负。',
+  '在霓虹都市骑车追风，每出牌升温 10 点，过热就损失生命。',
+  '校园广播站里藏着幽灵，每出一张牌攒 7 点杂音，杂音越高护盾越厚。'
+]
+function tile(type,i){
+  const cols=type==='world'?2:4,rows=type==='power'?3:2
+  return '<span class="picture '+type+'" style="--x:'+i%cols*100/(cols-1)+'%;--y:'+Math.floor(i/cols)*100/(rows-1)+'%"></span>'
+}
+function stored(key){
+  try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}
+}
+function friendly(message){
+  const msg=String(message||'').replace(/未编译自定义文字/g,'暂不使用自定义文字')
+  return /编译|已校准参数|仿真|单测|API|HTML|DSL|Token|Prompt|密钥|sk-|fetch|json/i.test(msg)?'试试「加一张中毒卡」或「这关怎么打？」':msg
 }
 const appState = {
-  health: null,
-  settings:{artPolicy:'manual'},
-  step: 0, // 0 theme, 1 archetype, 2 style, 3 twist
-  picks: { themeKey: 'campus', archetypeKey: 'combo', styleKey: 'anime', ruleId:'age_burn', twist: '' },
   currentConfig: null,
   balanceNotes: [],
   artUrls: {},
@@ -46,11 +56,14 @@ const appState = {
 let toastTimer = null
 function showToast(msg, ms = 3600) {
   const t = $('toast')
-  t.textContent = msg
+  t.textContent = friendly(msg)
   t.classList.add('show')
   clearTimeout(toastTimer)
   if (ms > 0) toastTimer = setTimeout(() => t.classList.remove('show'), ms)
 }
+
+import {localGame, revise} from './local.js'
+import {interpret} from './interpret.js'
 
 const engine = new RoguelikeCardEngine($('battleRoot'), {
   onStageChange(idx, status) {
@@ -63,207 +76,252 @@ const engine = new RoguelikeCardEngine($('battleRoot'), {
 
 function renderStagePills(floor,status){
   $('stageProgress').textContent=status==='victory'?'冒险完成':floor>8?'无尽 · 第 '+floor+' 层':'第 '+floor+' / 8 层'
+  $('deck').textContent='牌库 ('+engine.state.masterDeck.length+')'
+  if(floor<=8)$('stageProgress').insertAdjacentHTML('beforeend','<span>'+Array.from({length:8},(_,i)=>'<i class="'+(i<floor?'lit':'')+'"></i>').join('')+'</span>')
   if(appState.currentConfig&&engine.state&&engine.state.mode!==appState.currentConfig.difficulty){
     appState.currentConfig.difficulty=engine.state.mode
     saveWork()
   }
 }
-
-$('difficulty').onchange=()=>{
-  $('modeHint').textContent={easy:'战后回复 15% 生命',standard:'战后保留伤势，自己规划补给',hell:'敌方血伤 +12%，初始干扰牌，精英与首领额外词条'}[$('difficulty').value]
-}
-
+const selected=[null,null,null,null]
+let step=0,autoText=''
+const input=$('twistInput')
 function showView(name) {
-  $('wizardView').hidden = name !== 'wizard'
-  $('studioView').hidden = name !== 'studio'
-  window.scrollTo(0, 0)
+  $('wizardView').hidden=name!=='wizard'
+  $('studioView').hidden=name!=='studio'
+  window.scrollTo(0,0)
 }
-
-// ---------- Wizard Rendering ----------
-const WIZARD_STEPS = [
-  { key:'themeKey', label:'世界', title:'故事发生在哪个世界？',listKey:'themes'},
-  { key:'archetypeKey',label:'打法',title:'你想怎么打赢对手？',listKey:'archetypes'},
-  { key:'styleKey',label:'画风',title:'用哪种画风讲这个故事？',listKey:'styles'},
-  { key:'twist',label:'特殊规则',title:'哪条规则会改变这场冒险？'}
-]
-
-function changeStep(index){
-  appState.step=index
-  renderWizard()
-  window.scrollTo({top:0,behavior:'smooth'})
+function buildSlots(){
+  $('slots').replaceChildren(...steps.map(([label],i)=>{
+    const pick=selected[i],slot=document.createElement('button')
+    slot.className='slot'+(pick?' filled':'')
+    slot.setAttribute('aria-current',String(i===step))
+    slot.setAttribute('aria-label',label+(pick?'，'+pick[1]+'，重新选择':''))
+    slot.innerHTML=(pick?'<span class="mini">'+tile(pick[3],pick[4])+'</span>':'<b>＋</b>')+'<span>'+(pick?pick[1]:label)+'</span>'
+    slot.dataset.step=i
+    slot.onclick=()=>{clearTimeout(landing);landing=null;step=i;renderChoices()}
+    return slot
+  }))
 }
-function renderWizard() {
-  if (!appState.health) return
-  const catalog = appState.health.catalog
+function renderChoices(){
+  const [,label,options]=steps[step]
+  $('question').textContent=label
+  if(selected[0])input.placeholder='比如：'+({cyberpunk:ideas[1],fantasy:'龙堡里每出一张牌掉 6 点理智',xianxia:'仙山每出一张牌老 3 岁' ,campus:ideas[0]})[selected[0][0]]
+  $('choices').replaceChildren(...options.map(([key,title,hint,type,i],index)=>{
+    const b=document.createElement('button')
+    b.className='choice-card'
+    b.dataset[step===3?'rule':'pick']=key
+    b.setAttribute('aria-pressed',String(selected[step]?.[0]===key))
+    b.innerHTML=tile(type,i)+'<span class="choice-name">'+title+'</span><small>'+hint+'</small>'
+    b.onclick=()=>choose(b,options[index])
+    return b
+  }))
+  buildSlots()
+}
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let draftRequest,original=null,landing
+function chosenOptions(){
+  return Object.fromEntries(['themeKey','archetypeKey','styleKey','ruleId'].flatMap((key,i)=>selected[i]?[[key,selected[i][0]]]:[]))
+}
+function cancelDraft(){
+  draftRequest?.abort()
+  draftRequest=null
 
-  // Stepper
-  $('wizardStepper').innerHTML = WIZARD_STEPS.map((s, idx) => {
-    const cls = idx === appState.step ? 'active' : idx < appState.step ? 'done' : ''
-    return `
-      <button type="button" class="step-tab ${cls}" data-step="${idx}"><b>${idx<appState.step?"✓":idx+1}</b>${s.label}</button>
-      ${idx < WIZARD_STEPS.length - 1 ? '<span class="step-sep"></span>' : ''}
-    `
-  }).join('')
-  $('wizardStepper').querySelectorAll('[data-step]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      changeStep(Number(btn.dataset.step))
-    })
-  })
+  $('creator').classList.remove('writing')
+  $('create').lastChild.textContent='AI 生成游戏'
+  $('create').disabled=false
+  $('enhance').textContent='🪄 AI 润色规则'
+  input.readOnly=false
+}
+function syncDraft(ready=false){
+  const off=Array.from(input.value.trim()).length<2
+  $('enhance').disabled=off||!!draftRequest
+  $('enhance').title=off?'先写几个字，用示例补全玩法':'保留主题，补全玩法'
+  $('restore').hidden=original===null
+  $('creator').classList.toggle('complete',ready||selected.every(Boolean))
+}
+function writeDraft(text,ready=false){
+  cancelDraft()
+  original=null
+  input.value=text
+  syncDraft(ready)
+  if(!reduceMotion.matches)$('creator').animate([{boxShadow:'0 0 30px #60ffce77',borderColor:'#c1fff6'},{}],550)
+}
+input.addEventListener('input',()=>{cancelDraft();original=null;syncDraft()})
+$('examples').onclick=e=>{
+  const example=e.target.closest('button')
+  if(example)writeDraft(example.textContent,true)
+}
+$('restore').onclick=()=>{if(original!==null)writeDraft(original)}
+$('enhance').onclick=()=>{
+  const rule=steps[3][2].find(opt=>opt[0]===picks().ruleId)||steps[3][2][0]
+  const prev=input.value
+  writeDraft(prev+'。'+rule[5],true)
+  original=prev
+  syncDraft(true)
+  showToast('离线试玩已补入一条示例规则，可继续修改。')
+}
+function submitIdea(){handleCreateGame()}
 
-  const cur = WIZARD_STEPS[appState.step]
-  const host = $('wizardStepHost')
-
-  if (cur.listKey) {
-    const items = catalog[cur.listKey]
-    const letters = ['A', 'B', 'C', 'D']
-    host.innerHTML = `
-      <h2 class="step-title">${cur.title}</h2>
-      <div class="choice-grid">
-        ${items.map((item, idx) => {
-          const selected = appState.picks[cur.key] === item.key
-          return `
-            <button type="button" class="choice-card ${selected ? 'selected' : ''}" data-pick="${item.key}" aria-pressed="${selected}">
-              <div class="choice-visual">${illustration(item.key)}</div>
-              <div class="choice-head">
-                <span class="letter-tag">${letters[idx]}</span>
-                <span class="choice-name">${sampleTitles[images.indexOf(item.key)]}</span>
-                <span class="tick">✓</span>
-              </div>
-              <p class="choice-desc">${hints[images.indexOf(item.key)]}</p>
-            </button>
-          `
-        }).join('')}
-      </div>
-    `
-    host.querySelectorAll('[data-pick]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        appState.picks[cur.key] = btn.dataset.pick
-        host.querySelectorAll('[data-pick]').forEach(x=>{
-          x.classList.toggle('selected',x===btn)
-          x.setAttribute('aria-pressed',String(x===btn))
-        })
-      })
-      btn.addEventListener('dblclick', () => {
-        appState.picks[cur.key] = btn.dataset.pick
-        if (appState.step < 3) {
-          changeStep(appState.step+1)
-        }
-      })
-    })
-  } else {
-    const tName = sampleTitles[images.indexOf(appState.picks.themeKey)]
-    const aName = catalog.archetypes.find(x => x.key === appState.picks.archetypeKey)?.name || ''
-    const sName = catalog.styles.find(x => x.key === appState.picks.styleKey)?.name || ''
-    host.innerHTML = `
-      <div class="rules-head"><h2 class="step-title">${cur.title}</h2><small>${tName}　/　${aName}　/　${sName}</small></div>
-      <div class="choice-grid rule-choices">
-      ${RULE_CHOICES.map(([id,name,color,detail,edge,card],i)=>{
-        const selected=appState.picks.ruleId===id
-        return `<button class="choice-card rule-choice ${selected?'selected':''}" type="button" data-rule="${id}" aria-pressed="${selected}" style="--ink:${color}">
-          <span class="emblem"><span class="letter-tag">${'ABCD'[i]}</span>${ruleEmblem(i)}<span class="tick">✓</span></span>
-          <strong class="choice-name">${name}</strong>
-          <span class="choice-desc">${detail}</span><span class="edge">${edge}</span><span class="signature-name">✦　${card}</span>
-        </button>`
-      }).join('')}
-      </div>
-      <div class="twist-card">
-
-        <div class="idea-title"><label for="twistInput">${connected?'一句话自创规则或剧情（选填）':'改写规则（选填）'}</label><button type="button" id="rollIdea" class="chip">摇一个脑洞</button></div>
-        <input id="twistInput" maxlength="200" class="twist-input" placeholder="试试：每出一张牌增加 7 点杂音，杂音越高护盾越厚" />
-        <small id="ruleHint" aria-live="polite"></small>
-      </div>`
-    const input=$('twistInput')
-    const hint=()=>{
-      const result=interpret(appState.picks)
-      host.querySelectorAll('[data-rule]').forEach(el=>{
-        const picked=!input.value.trim()&&el.dataset.rule===appState.picks.ruleId
-        el.classList.toggle('selected',picked)
-        el.setAttribute('aria-pressed',String(picked))
-      })
-      $('ruleHint').textContent=connected?'Kimi 将根据你的想法设计游戏，留空则用所选规则。按用量计费。':result?'本局生效 · '+result.name+'　'+result.summary:'未识别规则。试试「每出牌增加 7 点杂音」，或清空文字使用上面的原型。'
-      $('btnWizNext').disabled=!connected&&!result
+function choose(button,option){
+  if(landing)return
+  document.activeElement?.blur()
+  const from=button.getBoundingClientRect(),dest=step
+  selected[dest]=option
+  const [world,mode,style,rule]=selected
+  const full=selected.every(Boolean)
+  if(!input.value.trim()||input.value===autoText){
+    let phrase=(world?'在'+world[1]+'里':'')+(mode?'用'+mode[1]+'取胜':'打牌')
+    if(style)phrase+='，'+style[1]+'画风'
+    if(rule)phrase+='。'+rule[5]+'。'
+    writeDraft(autoText=phrase)
+  }else{cancelDraft();syncDraft()}
+  const land=()=>{
+    landing=null
+    if(!full){
+      step=selected.findIndex((opt,i)=>!opt&&i>dest)
+      if(step<0)step=selected.indexOf(null)
     }
-    function idea(value){input.value=appState.picks.twist=value;hint()}
-    idea(appState.picks.twist)
-    input.oninput=()=>{appState.picks.twist=input.value;hint()}
-    host.querySelectorAll('[data-rule]').forEach(btn=>btn.onclick=()=>{
-      appState.picks.ruleId=btn.dataset.rule
-      host.querySelectorAll('[data-rule]').forEach(x=>{
-        x.classList.toggle('selected',x===btn)
-        x.setAttribute('aria-pressed',String(x===btn))
-      })
-      idea('')
-    })
-    const ideas=['每出牌增加 7 点杂音，杂音越高护盾越厚','每出牌增加 12 点热量，过载后重置','每出牌消耗 5 点理智','每出牌老 2 岁，百岁战败','每出牌增加 9 点压力']
-    $('rollIdea').onclick=()=>{const choices=ideas.filter(s=>s!==input.value);idea(choices[Math.floor(Math.random()*choices.length)])}
+    renderChoices()
+    if(!reduceMotion.matches){
+      $('choices').classList.add('just-switched')
+      $('slots').children[dest].animate([{boxShadow:'0 0 24px #59f4cc99'},{}],380)
+    }
   }
-  $('wizardView').classList.toggle('rule-step',appState.step===3)
-  $('btnWizPrev').hidden=appState.step===0
-  $('btnWizNext').textContent=appState.step===3?(connected?'用 Kimi 生成 →':'生成并开玩 →'):'下一步 →'
-
-  $('autoArtLabel').hidden=!(appState.step===3&&connected&&appState.health.ark?.configured)
-  if(appState.step!==3)$('btnWizNext').disabled=false
+  if(reduceMotion.matches){land();return}
+  const ghost=button.cloneNode(true)
+  ghost.className='choice-card flying'
+  ghost.removeAttribute('data-pick');ghost.removeAttribute('data-rule')
+  ghost.inert=true
+  button.style.opacity='.25'
+  const to=$('slots').children[dest].getBoundingClientRect()
+  Object.assign(ghost.style,{left:from.x+'px',top:from.y+'px',width:from.width+'px',height:from.height+'px'})
+  document.body.append(ghost)
+  const dx=to.x+to.width/2-from.x-from.width/2,dy=to.y+to.height/2-from.y-from.height/2
+  ghost.animate([{transform:'scale(1)'},{transform:'translate('+dx+'px,'+dy+'px) rotate(-5deg) scale(.14)',opacity:.7}],{duration:255,easing:'cubic-bezier(.35,.05,.3,1)',fill:'forwards'}).onfinish=()=>ghost.remove()
+  landing=setTimeout(land,240)
 }
-function appendReviseLog(role, text) {
-  const box = $('reviseLog')
-  const item = document.createElement('div')
-  item.className = `log-item ${role}`
-  item.textContent = text
+$('choices').onpointermove=()=>$('choices').classList.remove('just-switched')
+$('rollIdea').onclick=()=>{
+  const options=ideas.filter(text=>text!==input.value)
+  writeDraft(options[Math.floor(Math.random()*options.length)],true)
+  input.focus()
+}
+function picks(){
+  const text=input.value.trim()
+  const inferred=/龙堡|骑士|古龙/.test(text)?'fantasy':/仙山|飞剑|御剑/.test(text)?'xianxia':/霓虹|机械|赛博|地铁|车顶|高速|赛车/.test(text)?'cyberpunk':'campus'
+  const rule=/岁|年龄/.test(text)?'age_burn':/理智/.test(text)?'sanity':/黄金|金币/.test(text)?'gold':/热量|过热/.test(text)?'overheat':undefined
+  return {themeKey:selected[0]?.[0]||inferred,archetypeKey:selected[1]?.[0]||(/毒/.test(text)?'poison':/护盾|格挡/.test(text)?'shield':/抽牌/.test(text)?'cycle':'combo'),styleKey:selected[2]?.[0]||'anime',ruleId:selected[3]?.[0]||rule,twist:text}
+}
+const samples=[
+  ['orange-cat','卷王大橘：期末大作战',0,'连出低费牌，叠加攻击'],
+  ['burning-years','踏云问道：岁月燃烧',4,'每出一张牌老三岁'],
+  ['midnight-radio','午夜电台',6,'控制杂音，避免过载'],
+  ['neon','霓虹信使',0,'用护盾反弹攻击']
+]
+async function playSample(id){
+  const sample=samples.find(s=>s[0]===id)
+  if(!sample)return
+  const {config,art}=id==='burning-years'
+    ? localGame({themeKey:'xianxia',archetypeKey:'combo',styleKey:'ink_wash',ruleId:'age_burn'})
+    : structuredClone((await import('./'+id+'.js')).default)
+  config.meta.title=sample[1]
+  openStudio(config,[],false,id==='orange-cat'?'preset_campus_cat':'',art)
+}
+function gallery(){
+  $('presets').replaceChildren(...samples.map(([id,name,i,hint],index)=>{
+    const b=document.createElement('button')
+    b.className='preset-pill'
+    b.innerHTML='<span class="cover">'+tile(index<2?'avatar':'foe avatar',i)+'<i>▶ 立刻开玩</i></span><strong>'+name+'</strong><small>'+hint+'</small>'
+    b.onclick=()=>playSample(id)
+    return b
+  }))
+}
+let feedbackTimer
+function feedback(text,ms=4800){
+  clearTimeout(feedbackTimer)
+  $('feedback').hidden=!text
+  $('feedback').textContent=friendly(text)
+  if(ms)feedbackTimer=setTimeout(()=>$('feedback').hidden=true,ms)
+}
+function toggleHistory(open){
+  if(open)dismissWelcome()
+  $('reviseLog').hidden=!open
+  $('history').setAttribute('aria-expanded',String(open))
+  if(open){feedback('');$('reviseLog').scrollTop=$('reviseLog').scrollHeight}
+}
+$('history').onclick=()=>toggleHistory($('reviseLog').hidden)
+$('feedback').onclick=()=>toggleHistory(true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleHistory(false)})
+function appendReviseLog(role,text){
+  const box=$('reviseLog'),item=document.createElement('div')
+  item.className='log-item '+role
+  item.textContent=friendly(text)
   box.append(item)
-  box.scrollTop = box.scrollHeight
+  while(box.children.length>6)box.firstChild.remove()
+  box.scrollTop=box.scrollHeight
+  if(role==='user')feedback('✦ 正在想办法…',0)
+  else if(box.children.length>1||role!=='system')feedback(text,role==='ai-answer'?9500:4800)
 }
-
 let history=[]
 const undoStack=[]
 function remember(role,content){
   history.push({role,text:content.trim().slice(0,220)})
   history=history.slice(-6)
 }
+
+const narrow=matchMedia('(max-width:760px)')
+function hintForGame(){
+  const cfg=appState.currentConfig
+  if(!cfg)return
+  $('reviseInput').placeholder=narrow.matches?'试试「加一张中毒卡」':'试试「这关怎么打？」或「加一张护盾卡」'
+}
+narrow.addEventListener('change',hintForGame)
+let greeting
+function dismissWelcome(){
+  clearTimeout(greeting)
+  $('welcome').hidden=true
+}
+function welcome(created){
+  dismissWelcome()
+  const cfg=appState.currentConfig
+  const summary='《'+cfg.meta.title+'》和 '+cfg.cards.length+' 张牌'
+  $('welcome').firstElementChild.textContent=created?
+    '✨ 我已按你的脑洞生成好'+summary+'——觉得太难、想改规则或加新牌，直接在下面告诉我！':
+    '✨ '+summary+'已就绪，想改规则或加新牌，直接告诉我！'
+  const label=$('welcome').firstElementChild
+  label.title=label.textContent
+  if(narrow.matches)label.textContent='✨ 《'+cfg.meta.title+'》 · '+cfg.cards.length+' 张牌，想改就告诉我！'
+  $('welcome').hidden=false
+  greeting=setTimeout(dismissWelcome,4000)
+}
+$('welcome').lastElementChild.onclick=dismissWelcome
+$('battleRoot').addEventListener('pointerdown',dismissWelcome)
+$('reviseInput').addEventListener('focus',dismissWelcome)
 function refreshAssistant(){
-  const {currentConfig:cfg,balanceNotes,ruleSource}=appState
-  const r=cfg.customMechanic
+  hintForGame()
+  const cfg=appState.currentConfig,r=cfg.customMechanic
   $('btnUndo').hidden=!undoStack.length
-  $('btnUndo').title='撤回上次配置修改（可撤回 '+undoStack.length+' 次）'
-  const chips=r?[
-    ['这关怎么打'],['当前规则怎么玩'],['调慢规则增长速度'],['加一张联动卡','加一张联动当前规则的新卡'],['加一张中毒卡']
-  ]:[
-    ['这关怎么打'],['首领血伤 −20%','首领血量与伤害降低20%'],['加入流派联动卡'],['新增主题奇遇'],['加一张中毒卡']
-  ]
-  $('quickReviseChips').replaceChildren(...chips.map(([title,inst])=>{
-    const btn=document.createElement('button')
-    btn.type='button'
-    btn.className='chip'
-    btn.dataset.inst=inst||title
-    btn.textContent=title
-    btn.onclick=()=>handleRevise(btn.dataset.inst)
-    return btn
-  }))
-  const fields=[
-    ['规则来源',!r?'经典模式':ruleSource==='kimi'?'Kimi 自定义规则':ruleSource==='sample'?'成品原始配置':ruleSource==='edited'?'离线规则解析':'原型规则'],
-    ['本局规则',r?r.name+' · 初始 '+r.initial+r.unit+'。'+r.summary:'仅使用流派、场地与卡牌效果。'],
-    ['平衡护栏记录',balanceNotes.join('。')||'所有数值均在安全区间内，无需拦截']
-  ]
-  $('balanceNotesBox').replaceChildren(...fields.map(([name,value])=>{
-    const row=document.createElement('div'),label=document.createElement('b')
-    label.textContent=name
-    row.append(label,document.createTextNode(value))
-    return row
-  }))
+  const brief=steps[3][2].find(opt=>opt[0]===r?.id)
+  const delta=r?.triggers?.find(t=>t.on==='card_played')?.delta
+  const hint=r?.id==='age_burn'&&delta>0&&r.threshold?.effect==='instant_defeat'
+    ? '出牌 +'+delta+' 岁，'+r.max+' 岁输'
+    : r?.summary?.split('。')[0].replace('每出一张非干扰牌','出牌')
+  $('rulePill').textContent=r?(r.icon+' '+(brief?.[1]||r.name)+' · '+hint):cfg.fieldRule.name
+  $('studioView').classList.toggle('classic',!r)
+  $('rulePill').title=friendly(r?.summary||cfg.fieldRule.desc)
+  $('quickReviseChips').lastElementChild.dataset.inst=r?'加一张联动当前规则的新卡':'加入流派联动卡'
 }
-$('balancePill').onclick=()=>{
-  const box=$('balanceNotesBox')
-  box.hidden=!box.hidden
-  $('balancePill').setAttribute('aria-expanded',String(!box.hidden))
-}
+for(const chip of $('quickReviseChips').children)chip.onclick=()=>handleRevise(chip.dataset.inst)
 function installConfig(config,notes,source){
   appState.currentConfig=config
   appState.balanceNotes=notes
   appState.ruleSource=source
   $('gameTitle').textContent=config.meta.title
-  $('gameTagline').textContent=config.meta.tagline
+
   const placements=engine.hotPatchConfig(config)
   refreshAssistant()
-  if(connected)renderArtSlots()
+
   saveWork()
   return placements
 }
@@ -277,32 +335,36 @@ $('btnUndo').onclick=()=>{
 let generation=0
 let presetId=''
 function saveWork(){
+ const {currentConfig:config,artUrls:art}=appState
+ if(!config)return
+ try{localStorage.setItem('cf-offline-work',JSON.stringify({config,art,preset:presetId,ruleSource:appState.ruleSource,notes:appState.balanceNotes}))}catch{}
  $('btnResume').hidden=false
  $('btnResume').onclick=()=>showView('studio')
 }
 function openStudio(config, balanceNotes = [], autoGenerateArt = true, preset='', art={},resume=false,ruleSource='') {
   config={...config,difficulty:resume?config.difficulty:$('difficulty').value}
   generation++
-  if(appState.busy)$('toast').classList.remove('show')
+  cancelDraft()
+  syncDraft()
+  dismissWelcome()
+  $('toast').classList.remove('show')
   presetId=preset
-  $('drawer').parentNode.classList.remove('open')
-  $('drawer').textContent='打开冒险助手 ↑'
-  $('drawer').setAttribute('aria-expanded',false)
+
   appState.currentConfig = structuredClone(config)
   appState.balanceNotes = balanceNotes
   appState.ruleSource=ruleSource||(config.customMechanic?'prototype':'classic')
+  toggleHistory(false)
+  feedback('')
   history=[]
   undoStack.length=0
   $('reviseInput').value=''
-  $('balanceNotesBox').hidden=true
-  $('balancePill').setAttribute('aria-expanded','false')
+
   refreshAssistant()
   appState.artUrls = {...art}
   appState.artStatus = {}
   appState.budgetNotified=false
 
   $('gameTitle').textContent = config.meta.title
-  $('gameTagline').textContent = config.meta.tagline
 
   $('reviseLog').replaceChildren()
   const rule=config.customMechanic
@@ -310,255 +372,40 @@ function openStudio(config, balanceNotes = [], autoGenerateArt = true, preset=''
     '《'+config.meta.title+'》已就绪。可以询问本回合打法，也可以直接修改卡牌。')
   showView('studio')
   engine.loadGame(config,art,presetId)
-  if(connected){renderArtSlots();if(autoGenerateArt)generateAllSixSlots(true)}
   saveWork()
 
-
+  welcome(false)
+}
+function handleCreateGame(localOnly=false,choice=picks()){
+  const mechanic=interpret({...choice,ruleId:choice.ruleId||'age_burn'})
+  const res=localGame({...choice,mechanic,ruleId:choice.ruleId||'age_burn'})
+  openStudio(res.config,res.balanceNotes,false)
+  showToast('离线试玩 · 已用内置规则与插画开启样局。',3200)
 }
 
-
-const SLOT_LABELS = {
-  bg: '战斗背景',
-  hero: '主角立绘',
-  boss: 'Boss 立绘',
-  card_1: '王牌卡 1',
-  card_2: '王牌卡 2',
-  card_3: '王牌卡 3'
-}
-function getSlotPrompt(config, slot) {
-  if (slot === 'bg') return config.backgroundPrompt || config.meta.title+'，'+config.meta.tagline
-  if (slot === 'hero') return config.hero.imagePrompt || config.hero.name+'，'+config.hero.title+'，主角立绘'
-  if (slot === 'boss') return config.stages[3]?.imagePrompt || `${config.stages[3]?.name}终极Boss立绘`
-  const card = config.cards.find(c => c.artSlot === slot)
-  return card?.imagePrompt || `${card?.name || '技能'}华丽特效插画`
-}
-
-function renderArtSlots() {
-  const cfg = appState.currentConfig
-  if (!cfg) return
-  const slots = ['bg', 'hero', 'boss', 'card_1', 'card_2', 'card_3']
-  const filled=slots.filter(s=>appState.artUrls[s]).length
-  const loading=slots.some(s=>appState.artStatus[s]==='loading')
-  $('btnGenAllArt').textContent=loading?'绘制中 '+filled+'/6':filled===6?'已完成 6/6':'补全插画'
-  $('btnGenAllArt').disabled=loading||filled===6
-  $('artSlots').innerHTML = slots.map(slot => {
-    const st = appState.artStatus[slot] || 'idle'
-    const url = appState.artUrls[slot]
-    const label = st === 'loading' ? '绘制中…' : st === 'failed' ? '重试' : SLOT_LABELS[slot]
-    return `
-      <button type="button" class="art-slot-btn ${st}" ${st==="loading"?"disabled":""} data-slot="${slot}" title="点击生成或重绘：${SLOT_LABELS[slot]}">
-        ${url ? `<img src="${url}" alt="${SLOT_LABELS[slot]}" />` : engine.illustration(slot)}
-        <span>${label}</span>
-      </button>
-    `
-  }).join('')
-
-  $('artSlots').querySelectorAll('[data-slot]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const slot = btn.dataset.slot
-      const alreadyHas = Boolean(appState.artUrls[slot])
-      triggerSlotGeneration(slot, { forceRedraw: alreadyHas })
-    })
-  })
-}
-
-async function triggerSlotGeneration(slot, { forceRedraw = false, customPrompt = null } = {}) {
-  const cfg = appState.currentConfig
-  if (!cfg || appState.artStatus[slot]==='loading')return
-  if(appState.settings.artPolicy==='off'){showToast('当前只使用内置插画，在设置中开启生成。');return}
-  const session=generation
-  if (!connected || !appState.health?.ark?.configured) {
-    showToast('未连接方舟，当前使用内置插画')
-    return
-  }
-  appState.artStatus[slot] = 'loading'
-  renderArtSlots()
-
-  try {
-    const prompt = customPrompt || getSlotPrompt(cfg, slot)
-    const res = await api('generate-asset', {
-      slot,
-      styleKey: cfg.meta.styleKey,
-      prompt,
-      model: appState.settings.arkModel || appState.health.ark.model,
-      forceRedraw
-    })
-    if(session!==generation)return
-    if(!/^\/api\/image\/[a-f0-9]{64}$/.test(res.url))throw Error('图片地址无效')
-    appState.artUrls[slot] = res.url
-    appState.artStatus[slot] = 'ready'
-    engine.setArtUrl(slot, res.url)
-    saveWork()
-  } catch (err) {
-    if(session!==generation)return
-    appState.artStatus[slot] = 'failed'
-    if(!err.message.includes('已到生图上限')||forceRedraw||appState.settings.artPolicy!=='auto')showToast(`${SLOT_LABELS[slot]}：${err.message}`, 4500)
-    else if(!appState.budgetNotified){
-      appState.budgetNotified=true
-      appendReviseLog('system','本地生图预算已用完，未命中缓存的插画使用内置图。规则和导出照常可用。')
-    }
-  } finally {
-    renderArtSlots()
-  }
-}
-
-function generateAllSixSlots(forceAuto = false) {
-  const policy = appState.settings.artPolicy
-  if (!forceAuto && policy !== 'auto') return
-  if (!appState.health?.ark?.configured) {
-    if(forceAuto)showToast('未配置插画服务，当前使用内置插画')
-    return
-  }
-  const slots = ['bg', 'hero', 'boss', 'card_1', 'card_2', 'card_3']
-  for (const s of slots) {
-    if (!appState.artUrls[s]) triggerSlotGeneration(s)
-  }
-}
-let connected=false;
-const preview=['127.0.0.1','localhost'].includes(location.hostname) && location.port==='4380';
-const embedded=window!==parent && document.referrer.startsWith(location.origin+'/') && !!parent.getForgeHealth;
-async function api(path,body){
-  try{
-  if(!preview)throw Error('离线试玩');
-  const res=await fetch('../../api/'+path,body?{
-    method:'POST',headers:{'Content-Type':'application/json','X-CardForge':'portfolio'},body:JSON.stringify(body)
-  }:{cache:'no-store',signal:AbortSignal.timeout(2500)});
-  const reply=await res.json();
-  if(reply.offline||res.status===429||res.status>=500)window.setForgeMode({online:false},true);
-  if(!res.ok||reply.error)throw new Error(reply.error||'工坊服务未响应。',{cause:'service'});
-  return reply;
-  }catch(error){
-    if(error.cause==='service')throw error;
-    if(body)window.setForgeMode({online:false},true);
-    throw Error('工坊服务暂时不可用，已切回离线试玩。');
-  }
-}
-function syncMode(notify=true){
-  const art=connected&&appState.health.ark?.configured;
-  $('connect').textContent=connected?'Kimi 已连接':'离线试玩';
-  $('connect').setAttribute('aria-pressed',String(connected));
-  $('connect').title=connected?'切换为离线模式':'重试连接 Kimi';
-  $('connect').disabled=!preview;
-  $('assistTitle').textContent=connected?'冒险助手 · Kimi':'冒险助手 · 离线';
-  $('illustrations').hidden=!art;
-  $('reviseInput').placeholder=connected?'问牌局、改卡牌或重画插画':'试试「加一张中毒卡」';
-  document.body.dataset.online=String(connected);
-  if(!art)$('autoArt').checked=false;
-  if(embedded&&notify)parent.postMessage({type:'forge-mode',status:connected?{online:true,kimi:appState.health.kimi,ark:appState.health.ark}:{online:false}},location.origin);
-  renderWizard();
-  if(appState.currentConfig){refreshAssistant();if(art)renderArtSlots()}
-}
-window.setForgeMode=(status,notify=false)=>{
-  connected=!!(status?.online&&status.kimi?.configured);
-  appState.health.kimi=connected?status.kimi:null;
-  appState.health.ark=connected?status.ark:null;
-  syncMode(notify);
-};
-async function connect(){
-  $('connect').disabled=true;
-  $('connect').textContent='连接中…';
-  let status;
-  try{status=await api('health')}catch{}
-  window.setForgeMode(status,true);
-  if(!connected)showToast('工坊服务未连接，已切换到离线试玩。',4000);
-}
-$('connect').onclick=()=>{
-  if(appState.busy||Object.values(appState.artStatus).includes('loading'))return showToast('请等当前请求完成后再切换模式。');
-  if(!connected)return connect();
-  window.setForgeMode({online:false},true);
-}
-$('btnGenAllArt').onclick=()=>generateAllSixSlots(true);
-function lockInputs(busy){
-  appState.busy=busy;
-  for(const id of ['wizardView','btnResume','btnLogo','btnBackWizard','quickReviseChips'])$(id).inert=busy;
-  $('connect').disabled=busy||!preview;
-}
-async function handleCreateGame(){
-  if(appState.busy)return;
-  if(!connected){
-    const mechanic=interpret(appState.picks)
-    if(!mechanic)return
-    const res=localGame({...appState.picks,mechanic})
-    openStudio(res.config,res.balanceNotes,false,'',{},false,appState.picks.twist?'edited':'prototype')
-    return
-  }
-  lockInputs(true);
-  $('btnWizNext').disabled=true;
-  $('btnWizNext').textContent='Kimi 正在生成…';
-  $('ruleHint').textContent='正在设计卡牌和八层冒险，生成后会自动校准。';
-  const draw=$('autoArt').checked&&appState.health.ark?.configured;
-  let error='';
-  try{
-    const r=await api('create-game',appState.picks);
-    if(r.approximation)r.config.ruleNotice=String(r.approximation).slice(0,160);
-    openStudio(r.config,r.balanceNotes||[],draw,'',{},false,r.ruleSource);
-    appendReviseLog('system',draw?'Kimi 已生成牌组，方舟正在绘制插画。':'Kimi 已生成牌组。可以直接出牌，也可以告诉我想改哪里。');
-    if(parent!==window)parent.postMessage({type:'forge-play'},location.origin)
-  }catch(e){error=e.message}
-  finally{
-    lockInputs(false);renderWizard();
-    if(error){
-      showToast(error,5000);
-      if(!connected && interpret(appState.picks))return handleCreateGame();
-      $('ruleHint').textContent=error+' 已保留输入，请选择一条本地规则再试。';
-    }
-  }
-}
 async function handleRevise(instruction) {
+  dismissWelcome()
   const session=generation
   const text = String(instruction || '').trim()
   if (!text || appState.busy || !appState.currentConfig) return
 
-  lockInputs(true)
-  $('btnReviseSend').textContent='…'
+  appState.busy = true
   $('btnReviseSend').disabled = true
   $('btnUndo').disabled=true
   $('reviseLog').setAttribute('aria-busy','true')
+  toggleHistory(false)
   appendReviseLog('user', text)
   $('reviseInput').value = ''
 
   try {
-
-    const request={currentConfig:appState.currentConfig,instruction:text,history,liveState:engine.getLiveSnapshot()}
-    let res;
-    if(connected){
-      try{res=await api('revise-game',request)}
-      catch(err){
-        if(connected)throw err
-        appendReviseLog('system',err.message)
-        res=revise(request)
-      }
-    }else res=revise(request)
-
+    showToast('离线助手 · 可问打法、调难度或添加卡牌。')
+    const res=revise({currentConfig:appState.currentConfig,instruction:text,liveState:engine.getLiveSnapshot()})
     if(session!==generation)return
     if(res.action==='answer'){
       appendReviseLog('ai-answer',res.answer)
+      toggleHistory(true)
       remember('user',text)
       remember('assistant',res.answer)
-      return
-    }
-    if (res.action === 'redraw_asset') {
-      if(appState.settings.artPolicy==='off')return appendReviseLog('system','插画已关闭，已保留原图。')
-      if(!appState.health?.ark?.configured){
-        appendReviseLog('system','插画服务未启用，已保留原图。')
-        return
-      }
-      if (appState.artStatus[res.slot]==='loading'){
-        appendReviseLog('system','这张插画还在绘制，请稍后再试。')
-        return
-      }
-      appendReviseLog('system','正在重绘'+SLOT_LABELS[res.slot]+'…')
-      await triggerSlotGeneration(res.slot,{forceRedraw:true,customPrompt:res.newPrompt})
-      if(session!==generation)return
-      if(appState.artStatus[res.slot]!=='ready')return appendReviseLog('system','重绘未完成，保留原图。')
-      const cfg=appState.currentConfig
-      if(res.slot==='bg')cfg.backgroundPrompt=res.newPrompt
-      else {
-        const item=res.slot==='hero'?cfg.hero:res.slot==='boss'?cfg.stages[3]:cfg.cards.find(c=>c.artSlot===res.slot)
-        if(item)item.imagePrompt=res.newPrompt
-      }
-      saveWork()
-      appendReviseLog('system','已更新'+SLOT_LABELS[res.slot]+'。')
       return
     }
     if(res.action==='patch_config'&&res.config&&res.changes?.length){
@@ -577,21 +424,19 @@ async function handleRevise(instruction) {
       })
       for(const {name,placement} of placements)lines.push('「'+name+'」'+placement)
       const reply=lines.join('\n')
-      appendReviseLog('ai-patch',''+reply)
+      appendReviseLog('ai-patch','✦ '+reply)
       remember('user',text)
       remember('assistant',reply)
-    } else appendReviseLog('system','未检测到可生效的配置改动。')
+    } else appendReviseLog('system','这次没有改动，请说说要改哪张牌。')
   } catch (err) {
     if(session!==generation)return
-    if(!$('reviseInput').value)$('reviseInput').value=text
     appendReviseLog('system','未完成请求。'+err.message)
   } finally {
-    lockInputs(false)
-    $('btnReviseSend').textContent='↑'
+    appState.busy = false
     $('btnReviseSend').disabled = false
     $('btnUndo').disabled=false
     $('reviseLog').setAttribute('aria-busy','false')
-    $('btnWizNext').disabled=false
+    if(!$('reviseLog').hidden)feedback('')
   }
 }
 
@@ -600,69 +445,46 @@ async function doExport() {
   const pending=Object.values(appState.artStatus).includes('loading')
   showToast('正在导出当前卡组和插画…', 2500)
   try{await exportStandaloneHtml(appState.currentConfig, {...appState.artUrls},presetId)}catch{showToast('导出失败，请检查本地连接后重试');return}
-  showToast(pending?'已导出当前版本。插画完成后可再次导出。':'已导出，双击下载的文件即可离线游玩。', 2500)
+  showToast(pending?'已导出当前版本。插画完成后可再次导出。':'已导出，双击下载的文件就能离线玩。', 2500)
 }
 
-// ---------- Event Bindings ----------
-$('btnLogo').onclick = () => showView('wizard')
-$('btnBackWizard').onclick = () => showView('wizard')
-$('drawer').onclick=()=>{
- const active=$('drawer').parentNode.classList.toggle('open')
- $('drawer').setAttribute('aria-expanded',active)
- $('drawer').textContent=active?'收起调整 ↓':'打开冒险助手 ↑'
-}
-$('btnTheme').onclick = () => {
-  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
-  document.documentElement.setAttribute('data-theme', next)
-  $('btnTheme').textContent = next === 'dark' ? '☀' : '☾'
-}
-$('btnWizPrev').onclick = () => {
-  if (appState.step > 0) {
-    changeStep(appState.step-1)
-  }
-}
-
-
-$('btnWizNext').onclick = () => {
-  if (appState.step < 3) {
-    changeStep(appState.step+1)
-  } else {
-    handleCreateGame()
+// ---------- Settings Dialog ----------
+$('creator').onsubmit=e=>{e.preventDefault();submitIdea()}
+input.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('creator').requestSubmit()}}
+$('btnLocal').onclick=()=>handleCreateGame(true)
+$('btnSettings').onclick=()=>$('settingsDialog').showModal()
+$('btnBackWizard').onclick=()=>showView('wizard')
+for(const [id,panel] of [['deck','masterDeck'],['stageProgress','map'],['rulePill','mechanic']]){
+  $(id).onclick=()=>{
+    engine.panel=panel==='mechanic'&&!engine.state.rule?'relics':panel
+    engine.render()
   }
 }
 
 $('btnMute').onclick = () => {
   sfx.muted = !sfx.muted
-  $('btnMute').textContent = sfx.muted ? '🔇' : '🔊'
+  $('btnMute').textContent=sfx.muted?'静音':'音效'
 }
 $('btnRestart').onclick = () => engine.openRestart()
 $('btnExportHtml').onclick = doExport
+
+
 $('reviseForm').addEventListener('submit', e => {
   e.preventDefault()
   handleRevise($('reviseInput').value)
 })
 
-appState.health={catalog:{themes:Object.values(THEMES),archetypes:Object.values(ARCHETYPES),styles:Object.values(STYLE_LOCKS)}}
-if(embedded)window.setForgeMode(await parent.getForgeHealth());
-else if(preview && new URLSearchParams(location.search).get('mode')!=='offline')await connect();
-else syncMode(false);
-
-// Only read the JSON declarations from the four supplied exports. No dynamic script execution.
-async function loadOriginal(id){
-  const samples=['midnight-radio','burning-years','orange-cat','molten-gate']
-  if(!samples.includes(id))return
-  try{
-    const source=await fetch('../demos/'+id+'.html')
-    if(!source.ok)throw Error()
-    const html=await source.text()
-    const read=name=>JSON.parse(html.split('const '+name+' = ')[1].split('\n')[0].trim().replace(/;$/,''))
-    const cfg=read('GAME_CONFIG')
-    Object.assign(appState.picks,cfg.meta,{ruleId:cfg.customMechanic?.id||'age_burn'})
-    if(!RULE_CHOICES.some(([code])=>appState.picks.ruleId===code))appState.picks.ruleId='overheat'
-    renderWizard()
-    $('difficulty').value=cfg.difficulty||'standard'
-    openStudio(cfg,[],false,id==='orange-cat'?'preset_campus_cat':'',read('GAME_ART'),true,'sample')
-    appendReviseLog('system','改编副本已就绪。试试加一张中毒卡，原作会保留。')
-  }catch{showToast('读取原作失败，可以直接从四步向导开始。',5000)}
+async function init(){
+    try {
+      const work=JSON.parse(localStorage.getItem('cf-offline-work'))
+      if(work?.config) {
+        $('btnResume').hidden=false
+        $('btnResume').onclick=()=>openStudio(work.config,work.notes||[],false,work.preset,work.art,true,work.ruleSource)
+      }
+    }catch{}
+    gallery()
+    await playSample(new URLSearchParams(location.search).get('game'))
 }
-loadOriginal(new URLSearchParams(location.search).get('edit'))
+
+renderChoices()
+init()

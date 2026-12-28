@@ -1,26 +1,5 @@
 const dates={qilu:'2026.12',cardforge:'2026.12',robocup:'2026.11',dexhand:'2026.11'};
 
-export const indexItems = [
-  ['CardForge 卡牌工坊','demo.html','4 步 + 1 句，30 秒开打'],
-  ['Kimi 浏览器体验报告','report.html','3 处实拍，3 项改进'],
-  ['栖麓（已上线）','resume.html#qilu','校园效率助手'],
-  ['YouMind（兼职）','resume.html#youmind','海外视频剪辑与增长']
-];
-
-export const games = [
-  {id:'orange-cat',name:'卷王大橘',intro:'先用低费牌叠连击，再一击制胜。'},
-  {id:'burning-years',name:'岁月燃烧',intro:'出牌越多越强，活到 100 岁就输。'},
-  {id:'midnight-radio',name:'午夜电台',intro:'攒杂音换护盾，满 100 就过载。'},
-  {id:'molten-gate',name:'熔岩之门',intro:'看准古龙的攻势，轮流举盾和出剑。'}
-];
-
-export const workshop = [
-  ['special-rules','用一句话定规则'],
-  ['new-card','新牌亮起金边'],
-  ['assistant-qa','问打法，牌组不变'],
-  ['balancer-log','查看难度调整记录']
-];
-
 export const person = {
   name:'李智博', phone:'19570128289', email:'1846882094@qq.com', github:'https://github.com/suyan080515',
   partTime:{
@@ -29,9 +8,9 @@ export const person = {
   },
   projects:[
     {name:'CardForge',sub:'零门槛卡牌创作工坊',date:dates.cardforge,role:'个人作品',link:'demo.html',action:'试玩作品',
-     body:'独立设计并上线零门槛卡牌创作工坊。|4 步点选加一句话定规则，局内可随时修改、一键撤回，打包成单个文件分享。'},
-    {name:'Kimi 浏览器助手体验报告',date:'',link:'report.html',action:'查看报告',
-     body:'围绕学生查论文、找网课、查开源项目等高频场景录制实操视频。|定位跨页断线、高频弹窗与复用门槛 3 大体验卡点，提出 3 项工具改进方案。'},
+     body:'独立设计并上线零门槛卡牌创作工坊。|一句话生成规则、插画与卡组，开局后可对话加牌。V5.1 提供 4 个离线样局。'},
+    {name:'Kimi 浏览器助手体验报告',date:'',link:'kimi-report.html',action:'查看报告',
+     body:'围绕学生查论文、找网课、查开源项目等高频场景录制实操视频。|实测 7 个网站，制作跨页续录、运行前确认、可变条件选择 3 个交互原型。'},
     {id:'qilu',name:'栖麓',sub:'Android 校园助手',date:dates.qilu,role:'个人项目',link:'https://github.com/suyan080515/qilu/releases/tag/v1.0.2',action:'下载体验',
      body:'独立完成从想法到打包发布，解决查课、记作业、找空教室等校园高频需求。|桌面上能看下一节课和待办，也能直接问「明天什么时候有空？」'},
     {name:'RoboCup 备赛教学网站',date:dates.robocup,link:'https://github.com/suyan080515/suyan-learning-home',action:'查看项目',
