@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CardForge V4.2 卡牌工坊 · 李智博</title>
-  <meta name="description" content="不写代码也能做卡牌游戏。用四步创作，或直接试玩深夜电台、岁月燃烧、卷王大橘和熔火之门。">
-  <meta property="og:title" content="CardForge V4.2 卡牌工坊 · 李智博">
-  <meta property="og:description" content="不写代码也能做卡牌游戏。用四步创作，或直接试玩深夜电台、岁月燃烧、卷王大橘和熔火之门。">
+  <title>CardForge · 零门槛卡牌创作工坊 · 李智博</title>
+  <meta name="description" content="选世界、打法、画风，再补一句你自己的规则，直接开打，边玩边改。">
+  <meta property="og:title" content="CardForge · 零门槛卡牌创作工坊 · 李智博">
+  <meta property="og:description" content="选世界、打法、画风，再补一句你自己的规则，直接开打，边玩边改。">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#FAF9F6">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231D4ED8' d='m2 9 14-7 14 7-14 7zM2 13l14 7 14-7v5l-14 7L2 18zM2 21l14 7 14-7v3l-14 7L2 24z'/%3E%3C/svg%3E">
@@ -17,28 +17,39 @@
   <a class="skip" href="#main">跳至正文</a>
   <header class="bar"></header>
   <main class="wrap" id="main">
-    <section class="chapter" id="demo" aria-labelledby="demo-title">
-      <div class="section-head"><h1 class="page-heading" id="demo-title">CardForge V4.2 <span>创作与试玩</span></h1><span id="mode" role="status">离线试玩模式 · 4 套成品与本地工坊</span></div>
-      <p class="lead">选世界、打法和画风，定一条规则，试玩后把游戏导出成 HTML。</p>
-      <div class="tabs" id="game-tabs" role="tablist" aria-label="选择游戏"></div>
-      <div id="game-panel" role="tabpanel">
+    <section class="compact">
+      <h1>CardForge<span class="separator"> · </span><span class="subtitle">零门槛卡牌创作工坊</span></h1>
+      <p>选世界、打法、画风，再补一句你自己的规则，直接开打，边玩边改。</p>
+      <div class="actions">
+        <button class="btn primary" id="make">打开创作工坊 <i data-icon="down"></i></button>
+        <button class="btn" id="watch"><i data-icon="play"></i>看 10 秒演示</button>
+      </div>
+    </section>
+    <section class="pair" aria-label="创作演示">
+      <figure><div class="video-stage"><video src="assets/videos/clip1_cardforge_flow.mp4" autoplay loop muted playsinline preload="metadata" aria-label="四步点选开打"></video></div><figcaption>① 4 步点选 → 30 秒开打</figcaption></figure>
+      <figure><div class="video-stage"><video src="assets/videos/clip2_cardforge_tweak.mp4" autoplay loop muted playsinline preload="metadata" aria-label="局内改规则"></video></div><figcaption>② 局内随手改规则 → 一键撤回</figcaption></figure>
+    </section>
+    <section class="presets">
+      <h2>选一局，直接开打</h2>
+      <div id="games"></div>
+    </section>
+    <section id="game-panel" aria-label="创作与试玩">
+      <div class="section-head"><h2 id="game-name">创作工坊</h2><span id="mode" role="status">离线试玩</span></div>
         <div class="game-tools">
           <p id="rule" aria-live="polite"></p>
-          <div><button class="plain" id="reload" hidden><i data-icon="reset"></i>重新加载本局</button>
-          <button id="remix" class="plain" hidden><i data-icon="cards"></i>改编这款</button><a class="plain" id="separate" href="assets/workshop/index.html" target="_blank" rel="noopener noreferrer"><span class="desktop">新窗口全屏试玩</span><span class="mobile">点击全屏试玩</span><i data-icon="external"></i></a></div>
+          <div><button class="plain" id="back" hidden>返回工坊</button><button class="plain" id="reload" hidden><i data-icon="reset"></i>重开</button>
+          <button id="remix" class="plain" hidden><i data-icon="cards"></i>改编这款</button><a class="plain" id="separate" href="assets/workshop/index.html" target="_blank" rel="noopener noreferrer"><span>新窗口创作</span><i data-icon="external"></i></a></div>
         </div>
         <div id="maker"><iframe title="CardForge 四步创作工坊" ></iframe></div>
         <div id="stage" hidden></div>
         <div id="remix-stage" hidden></div>
-      </div>
-      <h3>创作与微调</h3>
-      <div class="gallery" id="workshop"></div>
-      <h3>为什么一句话也能做出一局游戏？</h3>
-      <div class="three" id="safeguards"></div>
     </section>
+    <details class="shots"><summary>展开看更多界面细节（4 张实机截图）</summary>
+      <div class="gallery" id="workshop"></div>
+    </details>
   </main>
   <footer class="wrap"></footer>
-  <dialog aria-label="查看大图" aria-describedby="caption" id="viewer">
+  <dialog aria-label="放大查看" aria-describedby="caption" id="viewer">
     <div class="light-tools"><span id="caption"></span><div>
       <button id="zoom" title="切换原图尺寸" aria-label="切换原图尺寸"><i data-icon="zoom"></i></button>
       <button id="close" title="关闭" aria-label="关闭"><i data-icon="close"></i></button>

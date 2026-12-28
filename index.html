@@ -3,58 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>李智博 · 什么样的体验配得上顶尖模型？</title>
-  <meta name="description" content="从 BeforeBuild 到 CardForge，探索怎样让零基础用户凭直觉做出能玩、能改、能分享的作品。">
-  <meta property="og:title" content="李智博 · 什么样的体验配得上顶尖模型？">
-  <meta property="og:description" content="从 BeforeBuild 到 CardForge，探索怎样让零基础用户凭直觉做出能玩、能改、能分享的作品。">
+  <title>好模型不该让普通人先学怎么提问 · 李智博</title>
+  <meta name="description" content="我做了点选就能玩的卡牌工坊，也实测了 Kimi 浏览器录制。">
+  <meta property="og:title" content="好模型不该让普通人先学怎么提问 · 李智博">
+  <meta property="og:description" content="我做了点选就能玩的卡牌工坊，也实测了 Kimi 浏览器录制。">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#FAF9F6">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231D4ED8' d='m2 9 14-7 14 7-14 7zM2 13l14 7 14-7v5l-14 7L2 18zM2 21l14 7 14-7v3l-14 7L2 24z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
-<body id="portfolio-home" data-page="index">
+<body id="index-page" data-page="index">
   <a class="skip" href="#main">跳至正文</a>
   <header class="bar"></header>
   <main class="wrap" id="main">
-    <section class="hero" aria-labelledby="headline">
-      <div class="hero-copy">
-        <div class="identity">湖南师范大学 · 人工智能本科（2025 级）<span>寻找 AI 产品实习</span></div>
-        <h1 id="headline">把顶尖模型的能力，<br>做成小白也能<wbr><em>顺手用出好结果</em>的体验</h1>
-        <p>大未来由无数个具体的「小未来」拼成，产品每替人省去一次组织指令、排查错误或推倒重来的麻烦，零基础的人就更有机会凭直觉做出好作品。</p>
+    <section class="hero">
+      <div>
+        <p class="identity">李智博 · 湖南师范大学 2025 级 · 寻找 AI 产品实习</p>
+        <h1>好模型不该让普通人<br><em>先学怎么提问</em></h1>
+        <p class="intro">我做了点选就能玩的卡牌工坊，也实测了 Kimi 浏览器录制。</p>
+        <div class="actions">
+          <a class="btn primary" href="demo.html">直接试玩 CardForge <i data-icon="arrow"></i></a>
+          <a class="btn" href="report.html">看 Kimi 体验报告</a>
+        </div>
       </div>
-      <aside aria-label="作品集索引" id="work-index"></aside>
+      <aside id="work-index" aria-label="作品目录"></aside>
     </section>
-    <article class="chapter" id="philosophy" aria-labelledby="view-title">
-      <h2 id="view-title">什么样的体验配得上顶尖模型？</h2>
-      <section class="thesis">
-        <h3>让人凭直觉选，把写 Prompt 的功课交给产品</h3>
-        <p>很多人一眼就能认出自己喜欢的画风，却说不出对应的渲染术语。给他看几个有区别的样子，把自由输入留给只有他知道的想法，这样的入口才用得上模型的理解力。</p>
-        <aside><b>BeforeBuild → CardForge</b>用四张卡选路线，拿到 800 字的提示词，手里依旧没有一张能打的牌。换成选世界、打法、画风，再说一句「每出一张牌老三岁，活到 100 岁就输」，就能开局。</aside>
-      </section>
-      <section class="thesis">
-        <h3>让模型大胆想，让系统守住交付底线</h3>
-        <p>玩家可以临时发明一条规则，但他得知道，97 岁时打出致命一击，究竟是谁先输。越是允许用户自由创作，产品越要把结算顺序、数值边界和画风一致性这些细节确定下来。</p>
-        <aside><b>CardForge</b>模型用受限的规则语言（DSL）描述玩法，固定引擎负责结算。7,600 局启发式仿真用来检查难度，背景、主角、首领和三张王牌共用一套画风约束。</aside>
-      </section>
-      <section class="thesis">
-        <h3>让人敢改下一步，靠的是保住上一步</h3>
-        <p>一句「中毒怎么触发」可能只是想弄懂规则，擅自改牌会让人连提问都犹豫。好的搭档分得清提问和指令，改动发生在哪儿一眼可见，试错后也能退回来。</p>
-        <aside><b>CardForge</b>问机制只读牌局，调数值保留原画，新增的牌在手里亮起金边。最近五步修改可以撤回，满意后能把整局游戏导出成一个 HTML 文件。</aside>
-      </section>
-      <section class="lessons" aria-label="三条设计判断">
-        <table>
-          <thead><tr><th>常见聊天框做法</th><th>配得上顶尖模型的做法</th></tr></thead>
-          <tbody>
-            <tr><td>让用户先写清全部要求</td><td>看样例做选择，只说自己独有的想法</td></tr>
-            <tr><td>把生成结果交给用户排错</td><td>模型提出创意，程序校验并交付可用结果</td></tr>
-            <tr><td>改一处，重新生成整份作品</td><td>先分清问与改，只动指定部分，保留撤回权</td></tr>
-          </tbody>
-        </table>
-        <p>我的判断很简单。一个没写过代码的人，能不能亲手打出那张牌？</p>
-      </section>
-    </article>
+    <section class="showcase">
+      <h2>我理解的好体验，直接看画面</h2>
+      <div class="pair">
+        <figure>
+          <div class="video-stage"><video src="assets/videos/clip1_cardforge_flow.mp4" autoplay loop muted playsinline preload="metadata" aria-label="四步开打"></video></div>
+          <figcaption><h3>不用写指令，选 4 步直接开打</h3><p>出 1 张牌，老 3 岁。</p></figcaption>
+        </figure>
+        <figure>
+          <div class="video-stage"><video src="assets/videos/clip2_cardforge_tweak.mp4" autoplay loop muted playsinline preload="metadata" aria-label="局内改规则与撤回"></video></div>
+          <figcaption><h3>觉得太难？边玩边改，不满意一键撤回</h3><p>减速，接着玩。</p></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="judgments">
+      <h2>什么样的体验配得上顶尖模型？</h2>
+      <div class="three">
+        <article><h3>让用户看样选，别逼他填空</h3>
+          <p>画风易选，难描述。</p>
+          <details><summary>BeforeBuild 的弯路</summary>
+            <p>最早我做了 BeforeBuild，帮人选四张卡片拼出 800 字指令。自己试完才发现，拿完指令还是没东西能玩。</p>
+            <p>后来做 CardForge，干脆把「写指令」拿走。选好世界、打法、画风和规则，直接交出一局能打的牌。</p>
+          </details>
+        </article>
+        <article><h3>脑洞归人，兜底归产品</h3>
+          <p>你定输赢，工坊调难度。</p>
+          <details><summary>看例子</summary>
+            <p>从 20 岁开局，每出一张牌老 3 岁。如果第一场就得连打 27 张牌，玩家连过关的机会都没有。</p>
+            <p>所以开局前先调顺攻防和出牌节奏，让玩家把心思放在该不该多打一张牌上。</p>
+          </details>
+        </article>
+        <article><h3>敢改下一步，是因为保得住上一步</h3>
+          <p>问打法不改牌。</p>
+          <details><summary>问与改</summary>
+            <p>我问「这张牌怎么用」，只想知道怎么打。如果一追问就把整副牌重做，我连问都得小心翼翼。</p>
+            <p>工坊把「问怎么打」和「改这张牌」分开。改完可以撤回，满意后打包成单个文件，发给朋友点开就能玩。</p>
+          </details>
+        </article>
+      </div>
+    </section>
   </main>
   <footer class="wrap"></footer>
+  <dialog aria-label="放大查看" aria-describedby="caption" id="viewer">
+    <div class="light-tools"><span id="caption"></span><div>
+      <button id="zoom" title="切换原图尺寸" aria-label="切换原图尺寸"><i data-icon="zoom"></i></button>
+      <button id="close" title="关闭" aria-label="关闭"><i data-icon="close"></i></button>
+    </div></div>
+    <div class="light-body"></div>
+  </dialog>
 </body>
 </html>

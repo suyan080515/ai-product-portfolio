@@ -1,7 +1,8 @@
-import {indexItems,games,workshop,safeguards,reportFile,metrics,tests,evidence,person} from './data/content.js';
+import {indexItems,games,workshop,person} from './data/content.js';
 
 const $=id=>document.getElementById(id);
 const icons={
+  pause:'M8 5v14m8-14v14',expand:'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',
   down:'M12 4v16m-6-6 6 6 6-6',up:'M12 20V4m-6 6 6-6 6 6',
   external:'M5 19 19 5M6 5h13v13',right:'M9 6l6 6-6 6',arrow:'M3 12h18m-6-6 6 6-6 6',
   download:'M12 3v12M7 10l5 5 5-5M4 15v5h16v-5',reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',
@@ -20,13 +21,12 @@ const icon=key=>'<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d
 const page=document.body.dataset.page;
 const pages=[
   ['index','体验思考','回到体验思考'],
-  ['demo','成品 Demo','亲自试玩 CardForge V4.2'],
-  ['report','Kimi 体验报告','查看 Kimi 体验报告与优化 PRD'],
+  ['demo','成品 Demo','CardForge'],
+  ['report','Kimi 体验报告','Kimi 体验报告'],
   ['resume','个人简历','查看个人简历']
 ];
 const current=pages.findIndex(([id])=>id===page);
 const [next,,summary]=pages[(current+1)%pages.length];
-const reportUrl='assets/kimi-report/'+reportFile;
 document.querySelector('.bar').innerHTML=`
     <div class="wrap toolbar">
       <a href="index.html" class="brand" aria-label="李智博，回到首页">
@@ -36,45 +36,17 @@ document.querySelector('.bar').innerHTML=`
       <nav aria-label="作品集导航">${pages.map(([id,title])=>
         '<a href="'+id+'.html"'+(page===id?' aria-current="page"':'')+'>'+title+'</a>').join('')}</nav>
       <div class="tools">
-        ${page==='report'?'<a class="btn primary" href="resume.html">查看个人简历</a>':'<a class="btn primary" href="'+reportUrl+'" download>下载体验报告</a>'}
         <a class="github" target="_blank" rel="noopener noreferrer" href="https://github.com/suyan080515">GitHub <i data-icon="external"></i></a>
       </div>
     </div>`;
 document.querySelector('footer').innerHTML=`
-  <a href="${next}.html" class="next"><strong>${next==='index'?'':'下一步 · '}${summary}</strong><i data-icon="arrow"></i></a>
-  ${next==='index'?'<a class="plain" href="demo.html">直接试玩 CardForge V4.2 <i data-icon="arrow"></i></a>':''}`;
+  <a href="${next}.html" class="next"><strong>${next==='index'?'':'下一站 · '}${summary}</strong><i data-icon="arrow"></i></a>
+`;
 document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
 const link=(text,path,type='external')=>'<a class="plain" href="'+path+'" '+(!path.startsWith('https:')?'':'target="_blank" rel="noopener noreferrer"')+'>'+text+icon(type)+'</a>';
-if(page==='index')$('work-index').innerHTML=indexItems.map(([title,to])=>'<a href="'+to+'"><strong>'+title+'</strong>'+icon('arrow')+'</a>').join('');
-
-// Tabs support direct selection, arrow keys and Home/End.
-function tabs(name,labels,change){
-  const bar=$(name+'-tabs'),panel=$(name+'-panel');
-  let selected=-1;
-  const items=labels.map((label,i)=>{
-    const el=document.createElement('button');
-    el.type='button';el.id=name+'-'+i;el.setAttribute('role','tab');
-    el.setAttribute('aria-controls',panel.id);
-    el.textContent=label;
-    el.onclick=()=>activate(i);
-    el.onkeydown=e=>{
-      const next={ArrowLeft:(i+labels.length-1)%labels.length,ArrowRight:(i+1)%labels.length,Home:0,End:labels.length-1}[e.key];
-      if(next!==undefined){e.preventDefault();items[next].focus();activate(next)}
-    };
-    bar.append(el);return el;
-  });
-  function activate(i){
-    if(selected===i)return;
-    selected=i;
-    items.forEach((el,index)=>{el.setAttribute('aria-selected',String(i===index));el.tabIndex=i===index?0:-1});
-    panel.setAttribute('aria-labelledby',items[i].id);
-    change(i);
-  }
-  activate(0);
-}
+if(page==='index')$('work-index').innerHTML=indexItems.map(([title,to,note])=>'<a href="'+to+'"><span><strong>'+title+'</strong><span>'+note+'</span></span>'+icon('arrow')+'</a>').join('');
 
 function initDemo(){
-  $('safeguards').innerHTML=safeguards.map(([h,d])=>'<article><h4>'+h+'</h4><p>'+d+'</p></article>').join('');
   const frame=$('maker').querySelector('iframe'),stage=$('stage'),compact=matchMedia('(max-width:800px)');
   let chosen;
   const isLocalHost=['127.0.0.1','localhost'].includes(location.hostname);
@@ -83,10 +55,9 @@ function initDemo(){
   function showMode(status){
     const online=!!(status.online && status.kimi?.configured);
     $('mode').dataset.online=String(online);
-    $('mode').textContent=online?(status.ark?.configured?'实时模式 · Kimi + 火山方舟':'实时模式 · 已接入 Kimi'):'离线试玩模式 · 4 套成品与本地工坊';
+    $('mode').textContent=online?'Kimi 已连接':'离线试玩';
     if(!chosen){
-      $('rule').textContent=online?'生成、问答、改牌按模型用量计费。可点「Kimi 已连接」切换离线体验。':
-        '任选一套原型，或试试「每出牌增加 7 点杂音」。';
+      $('rule').textContent=online?'按用量计费，点「Kimi 已连接」可切至离线。':'';
       $('separate').href='assets/workshop/index.html'+(online?'':'?mode=offline');
     }
   }
@@ -128,14 +99,14 @@ function initDemo(){
       clearRemix();
       stage.hidden=false;
       $('rule').textContent=chosen.intro;
-      showCover();return;
+      mountGame();return;
     }
     stage.replaceChildren();
     stage.hidden=true;
     stage.style.removeProperty('height');
     $('reload').hidden=true;
     $('remix').textContent='返回原作';
-    $('rule').textContent='正在改编《'+chosen.name+'》的初始牌组。通过冒险助手改牌，导出后即可独立分享。';
+    $('rule').textContent='正在改编《'+chosen.name+'》，导出后可分享。';
     const editor=document.createElement('iframe');
     editor.title='改编'+chosen.name;
     editor.src='assets/workshop/index.html?edit='+chosen.id;
@@ -145,7 +116,7 @@ function initDemo(){
     remix.scrollIntoView({block:'start'});
   };
   function mountGame(){
-    if(!chosen||compact.matches)return;
+    if(!chosen)return;
     const el=document.createElement('iframe');
     el.title='试玩'+chosen.name;
     el.src=$('separate').getAttribute('href');
@@ -178,40 +149,41 @@ function initDemo(){
     stage.replaceChildren(el);
     $('reload').hidden=false;
   }
-  function showCover(){
-    stage.style.removeProperty('height');
-    stage.replaceChildren();
-    $('reload').hidden=true;
-    if(!chosen)return;
-    const img=document.createElement('img');
-    img.src='assets/covers/'+chosen.id+'.jpg';
-    img.alt=chosen.name+'，开局手牌和对手';
-    const control=document.createElement(compact.matches?'a':'button');
-    control.className='cover';
-    control.setAttribute('aria-label',compact.matches?'点击全屏试玩':'点击立即在页内试玩');
-    if(compact.matches){
-      control.href=$('separate').href;control.target='_blank';control.rel='noopener noreferrer';
+  function choose(game){
+    clearRemix();
+    chosen=game;
+    $('remix').hidden=$('back').hidden=!chosen;
+    $('maker').hidden=!!chosen;
+    $('mode').hidden=!!chosen;
+    stage.hidden=!chosen;
+    $('game-name').textContent=game?.name||'创作工坊';
+    $('rule').textContent=game?.intro||'';
+    $('separate').querySelector('span').textContent=game?'全屏试玩':'新窗口创作';
+    if(game){
+      $('separate').href='assets/demos/'+game.id+'.html';
+      mountGame();
     }else{
-      control.innerHTML='<span class="btn primary">'+icon('play')+'点击立即在页内试玩</span>';
-      control.onclick=mountGame;
+      stage.replaceChildren();
+      $('reload').hidden=true;
+      sizeMaker(frame);
+      showMode(activeStatus||offline);
+      $('game-panel').scrollIntoView({block:'start'});
     }
-    control.prepend(img);
-    stage.append(control);
   }
   $('reload').onclick=mountGame;
-  compact.addEventListener('change',()=>{if(chosen&&remix.hidden)showCover()});
-  tabs('game',['亲手做一局',...games.map(g=>g.name)],i=>{
-    clearRemix();
-    chosen=games[i-1];
-    $('remix').hidden=!chosen;
-    $('maker').hidden=!!chosen;
-    stage.hidden=!chosen;
-    $('rule').textContent=chosen?chosen.intro:'正在检查连接…';
-    $('separate').href=chosen?'assets/demos/'+chosen.id+'.html':'assets/workshop/index.html';
-    $('separate').querySelector('.desktop').textContent=chosen?'新窗口全屏试玩':'新窗口创作';
-    $('separate').querySelector('.mobile').textContent=chosen?'点击全屏试玩':'全屏创作';
-    showCover();
-    if(!chosen){sizeMaker(frame);if(activeStatus)showMode(activeStatus)}
+  $('make').onclick=$('back').onclick=()=>choose();
+  games.forEach((g,i)=>{
+    const card=document.createElement('a');
+    card.href='assets/demos/'+g.id+'.html';
+    card.target='_blank';
+    card.rel='noopener noreferrer';
+    card.id='game-'+(i+1);
+    card.innerHTML='<img src="assets/covers/'+g.id+'.jpg" alt=""><div><h3>'+g.name+'</h3><p>'+g.intro+'</p><span class="plain">立即试玩'+icon('arrow')+'</span></div>';
+    card.onclick=e=>{
+      if(compact.matches||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();choose(g);
+    };
+    $('games').append(card);
   });
 
   function sizeMaker(frame){
@@ -248,96 +220,9 @@ function initDemo(){
   frame.src='assets/workshop/index.html';
 }
 
-function initReport(){
-  $('download').href=reportUrl;
-  $('download').download=reportFile;
-  $('metrics').innerHTML=metrics.map(([n,h])=>'<article><b>'+n+'</b><h4>'+h+'</h4></article>').join('');
-  tabs('test',tests.map(t=>t.name),i=>{
-    const {name,columns,rows}=tests[i];
-    $('test-panel').innerHTML='<table aria-label="'+name+'"><thead><tr>'+columns.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+
-    rows.map(([site,task,status,tone,result])=>'<tr><th scope="row">'+site+'</th><td>'+task+'</td><td><span class="badge '+tone+'">'+status+'</span></td><td>'+result+'</td></tr>').join('')+'</tbody></table>';
-  });
-
-  initProposals();
-}
-
-function initGallery(){
-  const dialog=$('viewer');
-  const lightBody=dialog.querySelector('.light-body');
-  function gallery(id,list,path){
-    list.forEach(([file,title])=>{
-      const b=document.createElement('button');
-      const src='assets/'+path+'/'+file+'.png';
-      const isDetail=id==='workshop',focus=isDetail||/^fig[456]_/.test(file);
-      const thumb=focus?'assets/'+path+'/thumb-'+file+'.png':src;
-      b.dataset.shot=file.split('_')[0];
-      b.innerHTML='<span class="pic"><img loading="lazy" src="'+thumb+'" alt="'+title+'"></span><span class="legend"><strong>'+title+'</strong>'+icon('external')+'</span>';
-      b.onclick=()=>{
-        $('caption').textContent=title;
-        const image=new Image();
-        image.id='full-img';image.alt=title;image.src=src;
-        image.onclick=toggleZoom;
-        lightBody.replaceChildren(image);
-        lightBody.scrollTo(0,0);
-        dialog.showModal();
-      };
-      $(id).append(b);
-    });
-  }
-  if(page==='demo')gallery('workshop',workshop,'cardforge-shots');
-  else gallery('evidence',evidence,'kimi-report');
-  $('close').onclick=()=>dialog.close();
-  dialog.onclick=e=>{if(e.target===dialog||e.target.matches('.light-body'))dialog.close()};
-  dialog.onclose=()=>dialog.classList.remove('zoomed');
-  $('zoom').onclick=toggleZoom;
-  function toggleZoom(){
-    dialog.classList.toggle('zoomed');lightBody.scrollTo(0,0);
-  };
-
-}
-function initProposals(){
-  function choice(id,feedback){
-    const group=$(id),buttons=[...group.querySelectorAll('button')];
-    buttons.forEach((button,i)=>button.onclick=()=>{
-      buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-      group.querySelector('output').textContent=feedback[i];
-    });
-    buttons[0].click();
-  }
-  choice('tracking',['录制中 · 搜索和筛选已记录。','继续录制 · 已跟进新标签，选集操作计入本次任务。','录制已暂停，私人页面上的操作不会保存。']);
-  choice('schedule',['可定时 · 每周一只读检索并生成摘要。','定时已禁用 · 提交表单需要本人确认。']);
-  function expandTarget(){
-    const target=document.getElementById(location.hash.slice(1));
-    if(target?.matches('#proposals details')){
-      target.open=true;
-      target.scrollIntoView({block:'start'});
-    }
-  }
-  window.addEventListener('hashchange',expandTarget);
-  expandTarget();
-  const chips=[...$('strategy').querySelectorAll('button')];
-  chips.forEach((chip,i)=>chip.onclick=()=>{
-    chips.forEach(other=>other.setAttribute('aria-pressed',String(other===chip)));
-    $('strategy').querySelector('output').textContent=[
-      '按下载量打开当前第一名。无需填写模型名。',
-      '锁定 Qwen/Qwen3-14B，即使排名变化也打开它。',
-      '回放前询问目标名称。新增必填参数 target_model。'
-    ][i];
-  });
-  chips[0].click();
-  for(const id of ['allow','deny'])$(id).onclick=()=>{
-    $('approve').querySelector('output').textContent=id==='allow'?'已放行本次搜索与筛选。提交或删除仍需单独确认。':'已拒绝，本次任务停止。';
-    for(const other of ['allow','deny'])$(other).setAttribute('aria-pressed',String(id===other));
-  };
-  $('shortcut').onsubmit=e=>{
-    e.preventDefault();
-    const a=$('keywords').value.trim(),b=$('request').value.trim();
-    e.currentTarget.querySelector('output').textContent=a?'在 arXiv 标题中搜索「'+a+'」 → 打开结果'+(b?' → '+b:''):'请填写关键词。';
-  };
-
-}
 function initResume(){
-  const {name,email,phone,github,intro,partTime,projects,campus}=person;
+  const {name,email,phone,github,partTime,projects,campus}=person;
+  const description=text=>text.split('|').map(s=>'<p>'+s+'</p>').join('');
   const paragraphs=rows=>rows.map(([h,d])=>'<p><b>'+h+'</b>'+d+'</p>').join('');
   const contacts=[
     phone && '<a href="tel:'+phone+'">'+icon('call')+phone+'</a>',
@@ -346,16 +231,98 @@ function initResume(){
   ].filter(Boolean).join('');
   $('cv').innerHTML=
     '<div class="profile"><img alt="'+name+'" width="88" height="110" src="assets/profile/avatar.png" loading="lazy"><div><h3>'+name+'</h3><p>湖南师范大学　人工智能 · 本科　2025 级</p><div class="contacts">'+contacts+'</div></div></div>'+
-    '<div class="cv-intro">'+paragraphs(intro)+'</div>'+
-    '<h3>实践与兼职经历</h3><article id="youmind"><div class="row"><h4>'+partTime.name+'<span>'+partTime.role+'</span></h4><span>'+partTime.date+'</span></div><p>'+partTime.body+'</p></article>'+
-    '<h3>核心项目经历</h3>'+projects.map(pr=>'<article'+(pr.id?' id="'+pr.id+'"':'')+'><div class="row"><h4>'+pr.name+(pr.sub?'<span>'+pr.sub+'</span>':'')+'</h4><span>'+(pr.role?pr.role+' · ':'')+pr.date+(pr.link?link(pr.action,pr.link,pr.link.startsWith('https:')?'external':'arrow'):'')+'</span></div><p>'+pr.body+'</p>'+(pr.features?'<div class="features">'+paragraphs(pr.features)+'</div>':'')+'</article>').join('')+
+    '<h3>实践与兼职经历</h3><article id="youmind"><div class="row"><h4>'+partTime.name+'<span>'+partTime.role+'</span></h4></div>'+description(partTime.body)+'</article>'+
+    '<h3>核心项目经历</h3>'+projects.map(pr=>'<article'+(pr.id?' id="'+pr.id+'"':'')+'><div class="row"><h4>'+pr.name+(pr.sub?'<span>'+pr.sub+'</span>':'')+'</h4><span>'+(pr.role?pr.role+' · ':'')+pr.date+(pr.link?link(pr.action,pr.link,pr.link.startsWith('https:')?'external':'arrow'):'')+'</span></div>'+description(pr.body)+'</article>').join('')+
     '<h3>校园实践</h3><article>'+paragraphs(campus)+'</article>';
   $('print').onclick=()=>window.print();
 
   if(['#qilu','#youmind'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView({behavior:'instant'});
 }
 
+function initViewer(){
+  const dialog=$('viewer'),body=dialog.querySelector('.light-body');
+  let restoreVideo;
+  function show(title,item){
+    $('caption').textContent=title;
+    if(item)body.replaceChildren(item);
+    dialog.showModal();
+    body.scrollTo(0,0);
+  }
+  function showImage(src,title){
+    const img=new Image();
+    img.id='full-img';img.src=src;img.alt=title;
+    img.onclick=toggleZoom;
+    show(title,img);
+  }
+  function toggleZoom(){
+    dialog.classList.toggle('zoomed');
+    body.scrollTo(0,0);
+  }
+  $('zoom').onclick=toggleZoom;
+  $('close').onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog||e.target===body)dialog.close()};
+  dialog.onclose=()=>{
+    restoreVideo?.();
+    restoreVideo=null;
+    body.replaceChildren();
+    dialog.classList.remove('zoomed');
+  };
+  function play(video){
+    video.muted=true;
+    video.play().catch(()=>{}); // User can start playback when autoplay is blocked.
+  }
+  function expand(video,restart=false){
+    const stage=video.parentElement;
+    const click=video.onclick;
+    // Keep the existing player and its buffer when moving into the dialog.
+    function move(target,anchor){
+      if(target.moveBefore)target.moveBefore(video,anchor);
+      else{
+        const time=video.currentTime,paused=video.paused;
+        target.insertBefore(video,anchor);
+        video.currentTime=time;
+        if(paused)video.pause();else play(video);
+      }
+    }
+    restoreVideo=()=>{
+      move(stage,stage.firstChild);
+      video.controls=false;
+      video.onclick=click;
+    };
+    video.onclick=null;
+    video.controls=true;
+    show(video.getAttribute('aria-label'));
+    move(body,null);
+    if(restart){video.currentTime=0;play(video)}
+  }
+  for(const stage of document.querySelectorAll('.video-stage')){
+    const video=stage.querySelector('video');
+    const toggle=document.createElement('button'),large=document.createElement('button');
+    toggle.className='toggle';
+    large.className='enlarge';
+    large.setAttribute('aria-label','放大查看'+video.getAttribute('aria-label'));
+    large.innerHTML=icon('expand');
+    stage.append(toggle,large);
+    function sync(){
+      toggle.innerHTML=icon(video.paused?'play':'pause')+(video.paused?'播放':'暂停');
+      toggle.setAttribute('aria-label',toggle.textContent+video.getAttribute('aria-label'));
+    }
+    video.onplay=video.onpause=sync;
+    video.onclick=toggle.onclick=()=>video.paused?play(video):video.pause();
+    large.onclick=()=>expand(video);
+    sync();
+    play(video);
+  }
+  if($('watch'))$('watch').onclick=()=>expand(document.querySelector('video'),true);
+  if($('proof'))$('proof').onclick=()=>showImage($('proof').querySelector('img').src,'要换的只有搜索词');
+  if($('workshop'))for(const [file,title] of workshop){
+    const button=document.createElement('button');
+    button.innerHTML='<img loading="lazy" src="assets/cardforge-shots/thumb-'+file+'.png" alt=""><span>'+title+icon('external')+'</span>';
+    button.onclick=()=>showImage('assets/cardforge-shots/'+file+'.png',title);
+    $('workshop').append(button);
+  }
+}
+
 if(page==='demo')initDemo();
-if(page==='report')initReport();
-if($('viewer'))initGallery();
+if($('viewer'))initViewer();
 if(page==='resume')initResume();

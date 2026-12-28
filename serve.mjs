@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {resolve,sep,basename,extname} from 'node:path';
 
 const root=await realpath(fileURLToPath(new URL('.',import.meta.url)));
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mp4':'video/mp4','.png':'image/png','.jpg':'image/jpeg','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
 // Only expose the workshop actions used by this portfolio on the loopback listener.
 const origin='http://127.0.0.1:4380';
 const forge='http://127.0.0.1:4321';
@@ -121,6 +121,18 @@ const server=http.createServer(async (req,res)=>{
     if(!path.startsWith(root+sep)||!types[ext]) throw Error();
     const data=await readFile(path);
     const headers={'Content-Type':types[ext],'Content-Length':data.length,'X-Content-Type-Options':'nosniff','Cache-Control':'no-cache'};
+    if(ext==='.mp4'){
+      headers['Accept-Ranges']='bytes';
+      const range=req.headers.range?.match(/^bytes=(\d*)-(\d*)$/i);
+      if(req.method==='GET' && range && (range[1]||range[2])){
+        const start=range[1]?Number(range[1]):Math.max(0,data.length-Number(range[2]));
+        const end=range[1]&&range[2]?Math.min(Number(range[2]),data.length-1):data.length-1;
+        if(start>end)return res.writeHead(416,{'Content-Range':'bytes */'+data.length}).end();
+        headers['Content-Range']='bytes '+start+'-'+end+'/'+data.length;
+        headers['Content-Length']=end-start+1;
+        return res.writeHead(206,headers).end(data.subarray(start,end+1));
+      }
+    }
     if(ext==='.docx') headers['Content-Disposition']="attachment; filename=\"Kimi-report.docx\"; filename*=UTF-8''"+encodeURIComponent(basename(path));
     res.writeHead(200,headers).end(req.method==='HEAD'?undefined:data);
   }catch{res.writeHead(404).end('Not found')}

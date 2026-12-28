@@ -180,7 +180,7 @@ function renderWizard() {
         el.classList.toggle('selected',picked)
         el.setAttribute('aria-pressed',String(picked))
       })
-      $('ruleHint').textContent=connected?'Kimi 将根据你的想法设计游戏，留空则用所选规则。按模型用量计费。':result?'本局生效 · '+result.name+'　'+result.summary:'未识别规则。试试「每出牌增加 7 点杂音」，或清空文字使用上面的原型。'
+      $('ruleHint').textContent=connected?'Kimi 将根据你的想法设计游戏，留空则用所选规则。按用量计费。':result?'本局生效 · '+result.name+'　'+result.summary:'未识别规则。试试「每出牌增加 7 点杂音」，或清空文字使用上面的原型。'
       $('btnWizNext').disabled=!connected&&!result
     }
     function idea(value){input.value=appState.picks.twist=value;hint()}
@@ -240,7 +240,7 @@ function refreshAssistant(){
   }))
   const fields=[
     ['规则来源',!r?'经典模式':ruleSource==='kimi'?'Kimi 自定义规则':ruleSource==='sample'?'成品原始配置':ruleSource==='edited'?'离线规则解析':'原型规则'],
-    ['编译后参数',r?r.name+' · 初始 '+r.initial+r.unit+'。'+r.summary:'仅使用流派、场地与卡牌效果。'],
+    ['本局规则',r?r.name+' · 初始 '+r.initial+r.unit+'。'+r.summary:'仅使用流派、场地与卡牌效果。'],
     ['平衡护栏记录',balanceNotes.join('。')||'所有数值均在安全区间内，无需拦截']
   ]
   $('balanceNotesBox').replaceChildren(...fields.map(([name,value])=>{
@@ -419,7 +419,7 @@ const preview=['127.0.0.1','localhost'].includes(location.hostname) && location.
 const embedded=window!==parent && document.referrer.startsWith(location.origin+'/') && !!parent.getForgeHealth;
 async function api(path,body){
   try{
-  if(!preview)throw Error('离线原型引擎');
+  if(!preview)throw Error('离线试玩');
   const res=await fetch('../../api/'+path,body?{
     method:'POST',headers:{'Content-Type':'application/json','X-CardForge':'portfolio'},body:JSON.stringify(body)
   }:{cache:'no-store',signal:AbortSignal.timeout(2500)});
@@ -430,12 +430,12 @@ async function api(path,body){
   }catch(error){
     if(error.cause==='service')throw error;
     if(body)window.setForgeMode({online:false},true);
-    throw Error('工坊服务暂时不可用，已切回离线原型引擎。');
+    throw Error('工坊服务暂时不可用，已切回离线试玩。');
   }
 }
 function syncMode(notify=true){
   const art=connected&&appState.health.ark?.configured;
-  $('connect').textContent=connected?'Kimi 已连接':'离线原型引擎';
+  $('connect').textContent=connected?'Kimi 已连接':'离线试玩';
   $('connect').setAttribute('aria-pressed',String(connected));
   $('connect').title=connected?'切换为离线模式':'重试连接 Kimi';
   $('connect').disabled=!preview;
@@ -460,7 +460,7 @@ async function connect(){
   let status;
   try{status=await api('health')}catch{}
   window.setForgeMode(status,true);
-  if(!connected)showToast('工坊服务未连接，已切换到离线原型引擎。',4000);
+  if(!connected)showToast('工坊服务未连接，已切换到离线试玩。',4000);
 }
 $('connect').onclick=()=>{
   if(appState.busy||Object.values(appState.artStatus).includes('loading'))return showToast('请等当前请求完成后再切换模式。');
@@ -600,7 +600,7 @@ async function doExport() {
   const pending=Object.values(appState.artStatus).includes('loading')
   showToast('正在导出当前卡组和插画…', 2500)
   try{await exportStandaloneHtml(appState.currentConfig, {...appState.artUrls},presetId)}catch{showToast('导出失败，请检查本地连接后重试');return}
-  showToast(pending?'已导出当前版本。插画完成后可再次导出。':'已导出，双击 HTML 文件即可离线游玩。', 2500)
+  showToast(pending?'已导出当前版本。插画完成后可再次导出。':'已导出，双击下载的文件即可离线游玩。', 2500)
 }
 
 // ---------- Event Bindings ----------

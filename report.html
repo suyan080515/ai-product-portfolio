@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kimi 浏览器扩展「把操作录成技能」产品体验报告与优化 PRD · 李智博</title>
-  <meta name="description" content="13 组实测与 4 轮回放，分析跨页断录、列表选择和授权问题，给出五项改版规格及可交互原型。">
-  <meta property="og:title" content="Kimi 浏览器扩展「把操作录成技能」产品体验报告与优化 PRD · 李智博">
-  <meta property="og:description" content="13 组实测与 4 轮回放，分析跨页断录、列表选择和授权问题，给出五项改版规格及可交互原型。">
+  <title>Kimi 浏览器「操作录制」体验报告 · 李智博</title>
+  <meta name="description" content="只看真实场景里工具为什么不好用，以及该怎么改。">
+  <meta property="og:title" content="Kimi 浏览器「操作录制」体验报告 · 李智博">
+  <meta property="og:description" content="只看真实场景里工具为什么不好用，以及该怎么改。">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#FAF9F6">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231D4ED8' d='m2 9 14-7 14 7-14 7zM2 13l14 7 14-7v5l-14 7L2 18zM2 21l14 7 14-7v3l-14 7L2 24z'/%3E%3C/svg%3E">
@@ -17,135 +17,67 @@
   <a class="skip" href="#main">跳至正文</a>
   <header class="bar"></header>
   <main class="wrap" id="main">
-    <article class="chapter" id="report" aria-labelledby="report-title">
-      <header class="section-head">
-        <h1 class="page-heading" id="report-title">Kimi 浏览器扩展「把操作录成技能」<br>产品体验报告与优化 PRD</h1>
-        <a class="btn primary" id="download" href="assets/kimi-report/Kimi把操作录成技能_产品体验与改版方案.docx" download><i data-icon="download"></i>下载完整 Word 版 (.docx)</a>
-      </header>
-      <table class="spec-table meta-table"><thead><tr><th scope="col">评估对象</th><th scope="col">测试环境</th><th scope="col">实测基数</th><th scope="col">文档性质</th></tr></thead><tbody>
-        <tr><td data-col="评估对象">Kimi 浏览器扩展「把操作录成技能」</td><td data-col="测试环境"><span>Windows Edge · pre-2.1.0<br>默认 K3.2 Flash</span></td><td data-col="实测基数"><span>7 个真实网站 · 6 项本地压测<br>4 轮回放</span></td><td data-col="文档性质">单点产品体验与轻量 PRD</td></tr>
-      </tbody></table>
-      <nav class="contents" aria-label="报告目录"><a href="#summary">执行摘要</a><a href="#matrix">实测记录</a><a href="#scope">目标与优先级</a><a href="#requirements">需求规格</a><a href="#verification">验收与风险</a></nav>
-      <section id="summary">
-        <h2>一、执行摘要与核心结论</h2>
-        <p class="conclusion">Kimi 能在页面改版后重新找到控件，也能把一次网页检索接成三篇论文的中文精读。真正影响重复使用的，是录制跟不上新页面、回放猜错选择意图，以及普通操作频繁打断、高风险操作却没拦住。</p>
-        <div id="metrics"></div>
-        <div class="paired">
-          <article><h3>值得保留的能力</h3><ul>
-            <li>测试页换了控件 ID、文案和位置，仍一次导出 INV-999。</li>
-            <li>arXiv 换词检索后总结前 3 篇，额外消耗约 5k tokens。</li>
-            <li>认出力扣无文字的排序图标，并提醒区分站内搜索和题单搜索。</li>
-          </ul></article>
-          <article><h3>阻碍复用的问题</h3><ul>
-            <li>同页续录 4/4 成功，新开标签 3/3 中断。</li>
-            <li>嵌套表单漏记输入，弹窗消失后误记底层操作。</li>
-            <li>网址在问号处断开，首项选择有时被固定为具体名称。</li>
-            <li>审批卡暴露内部编号，删除缺少强制确认，直接用 / 调用不追问缺参。</li>
-          </ul></article>
+    <section class="compact">
+      <h1>Kimi 浏览器<span class="subtitle">「操作录制」体验报告</span></h1>
+      <p>只看真实场景里工具为什么不好用，以及该怎么改。</p>
+    </section>
+    <section class="highlight">
+      <h2>网页操作演示一遍，下次 Kimi 自己跑</h2>
+      <figure><div class="video-stage"><video src="assets/videos/clip5_kimi_arxiv_good.mp4" autoplay loop muted playsinline preload="metadata" aria-label="在论文网站查资料"></video></div>
+        <figcaption>在 arXiv 运行存好的技能，Kimi 自动搜关键词、按标题筛选，右侧直接给出中文总结。</figcaption>
+      </figure>
+    </section>
+    <section class="scenes">
+      <h2>在哪 3 处卡住了？</h2>
+      <article>
+        <div class="video-stage"><video src="assets/videos/clip3_kimi_bili_drop.mp4" autoplay loop muted playsinline preload="metadata" aria-label="打开课程后录制清空"></video></div>
+        <div><h3>一跳新标签页，刚录的 8 步全没了</h3>
+          <p>在 B 站筛完「数据结构」长课，点开第一条，右侧录制就清空了。</p>
+          <p>找课要从列表进详情，录制却只跟着原来的页面。</p>
+          <details><summary>找课过程</summary><p>我搜「数据结构」，选「最多播放」，再筛「60 分钟以上」。录到第 8 步时点开课程，视频在新标签页打开，录制栏变回空白。</p></details>
         </div>
-      </section>
-      <section id="matrix">
-        <h2>二、测试方法与实测记录</h2>
-        <p>先在常用网站录制搜索、筛选与打开详情，再用本地测试台逐项改变页面结构。回放时换关键词、单号或页面版本，检查技能是否保留原意。</p>
-        <div class="tabs" role="tablist" id="test-tabs" aria-label="切换实测表"></div>
-        <div id="test-panel" role="tabpanel" tabindex="0"></div>
-        <h3>现场证据</h3><div id="evidence" class="gallery"></div>
-      </section>
-      <section id="scope">
-        <h2>三、优化目标、范围与优先级</h2>
-        <div class="paired">
-          <article><h3>本期目标 · Goals</h3><ul>
-            <li>跨页与嵌套表单能录完整，网址和列表选择可复用。</li>
-            <li>普通四步筛选最多打断一次，不可逆操作逐项确认。</li>
-            <li>用 / 直接换参，支持将技能同步到本地 Kimi Code。</li>
-          </ul></article>
-          <article><h3>本期不做 · Non-Goals</h3><ul>
-            <li>不录制 Windows 或 macOS 原生应用的键鼠操作。</li>
-            <li>不建设公开技能社区。</li>
-            <li>不绕过网站登录、验证码或反爬限制。</li>
-          </ul></article>
+      </article>
+      <article>
+        <div class="video-stage"><video src="assets/videos/clip4_kimi_bili_popups.mp4" autoplay loop muted playsinline preload="metadata" aria-label="连续确认五次"></video></div>
+        <div><h3>想省几步，却点了 5 次「仅这一次」</h3>
+          <p>从别的页面启动 B 站找课，打开网页、搜索、筛选都要我确认。</p>
+          <p>连浏览也逐步拦截，我只好一直盯着它。</p>
+          <details><summary>回放过程</summary><p>我已经选了存好的找课技能。它停下来等我允许打开网页，接着输入关键词、点搜索、选筛选项又分别停下来。</p></details>
         </div>
-        <p>先解决会丢步骤、做错事或带来不可逆后果的问题，再缩短调用路径、降低复跑成本和支持跨端复用。</p>
-        <table class="spec-table roadmap"><thead><tr><th scope="col">编号</th><th scope="col">需求模块</th><th scope="col">优先级</th><th scope="col">实测问题</th><th scope="col">预期收益</th></tr></thead><tbody>
-        <tr><td data-col="编号"><a href="#FR-01">FR-01</a></td><td data-col="需求模块">采集引擎健壮性重构</td><td data-col="优先级">P0</td><td data-col="实测问题">跨页断录，弹窗消失后误记底层元素</td><td data-col="预期收益">从列表到详情连续录完</td></tr>
-        <tr><td data-col="编号"><a href="#FR-02">FR-02</a></td><td data-col="需求模块">语义编译与结构化契约</td><td data-col="优先级">P0</td><td data-col="实测问题">网址被拆开，排序结果被写死或变成必填项</td><td data-col="预期收益">换词后仍按原意选中目标</td></tr>
-        <tr><td data-col="编号"><a href="#FR-03">FR-03</a></td><td data-col="需求模块">分层授权与高危确认</td><td data-col="优先级">P0</td><td data-col="实测问题">普通筛选反复确认，永久删除只给软提醒</td><td data-col="预期收益">减少打扰，关键动作由人决定</td></tr>
-        <tr><td data-col="编号"><a href="#FR-04">FR-04</a></td><td data-col="需求模块">回放入口与重复执行成本</td><td data-col="优先级">P1</td><td data-col="实测问题">缺参直接运行，重复定位消耗大</td><td data-col="预期收益">换词就能跑，接着读结果</td></tr>
-        <tr><td data-col="编号"><a href="#FR-05">FR-05</a></td><td data-col="需求模块">技能导出与 Kimi Code 同步</td><td data-col="优先级">P1</td><td data-col="实测问题">浏览器技能无法直接在本地复用</td><td data-col="预期收益">保留可迁移的科研检索流程</td></tr>
-      </tbody></table>
-      </section>
-      <section id="requirements">
-        <h2>四、核心功能需求规格</h2>
-        <div id="proposals">
-        <details id="FR-01" open>
-          <summary><span>FR-01</span>采集引擎健壮性重构<i data-icon="right"></i></summary>
-          <div class="spec">
-            <h3>现状痛点</h3><p>B 站、力扣、本地审批页 3 次新开标签都中断。测试台的同源表单、Shadow DOM 输入和弹窗确认也没能完整录下。</p>
-            <h3>产品方案</h3><div><ul><li>沿本次操作打开的标签页继续录制。切到无关旧页面立即暂停，回到任务页后由用户恢复。</li><li>按下鼠标时保留弹窗和点击目标，再对照操作后的页面变化。同源 iframe 和开放的 Shadow DOM 分别记录输入与确认。</li><li>同一窗口复用一个临时录制组，保存后解散。不能录制的浏览器内部页在开始前明确提示。</li></ul></div>
-            <h3>交互原型</h3><div class="mock"><div id="tracking"><strong>录制网课筛选</strong><div class="options"><button data-step="0">搜索列表</button><button data-step="1">打开课程详情</button><button data-step="2">切到私人页</button></div><output aria-live="polite"></output></div></div>
-            <h3>验收标准（AC）</h3><ul class="ac"><li>B 站与力扣从列表进入新标签页，选集和题解点击均计入原任务。</li><li>测试台能记录 IF-888、SH-999 和弹窗确认，不多出聚焦底层输入框的步骤。</li><li>连续录制 5 个站点，同一窗口的临时录制组始终不超过 1 个。</li></ul>
-          </div>
-        </details>
-        <details id="FR-02" open>
-          <summary><span>FR-02</span>语义编译与结构化契约<i data-icon="right"></i></summary>
-          <div class="spec">
-            <h3>现状痛点</h3><p>4 个列表场景只做对 2 个。力扣固定了题名，Hugging Face 要求提前填入排名第一的模型名称。两个带问号的网址都被拆成了两步。</p>
-            <h3>产品方案</h3><div><ul><li>切分步骤前先识别完整网址，保存时检查是否遗留孤立查询参数。合并同一搜索框内重复的筛选操作。</li><li>排序后的首条结果默认按排名选择，也能固定这一条或每次询问。同步更新步骤和必填参数。</li><li>保存前在本地遮盖敏感输入，清空相应默认值。复选框记录最终状态，回放时只在状态不符时切换。</li></ul></div>
-            <h3>交互原型</h3><div class="mock"><fieldset id="strategy"><legend>你点了下载量第一的 Qwen/Qwen3-14B</legend><div class="options"><button>始终选排最前</button><button>固定这一条</button><button>每次问我</button></div><output aria-live="polite"></output></fieldset></div>
-            <h3>验收标准（AC）</h3><ul class="ac"><li>在力扣与 Hacker News 重录，带查询参数的网址均保留在同一步。</li><li>切换三种策略后步骤与参数同步变化，按排名时不要求填写模型名。</li><li>测试手机号在步骤和默认值中零明文，截图对应区域有遮罩。重复回放不反转勾选状态。</li></ul>
-          </div>
-        </details>
-        <details id="FR-03" open>
-          <summary><span>FR-03</span>分层授权与高危确认<i data-icon="right"></i></summary>
-          <div class="spec">
-            <h3>现状痛点</h3><p>B 站冷启动回放 4 步弹出 6 次审批，用户还得猜 @e1000853 指什么。测试台的永久删除却只在备注里提示了风险。</p>
-            <h3>产品方案</h3><div><ul><li>按动作影响分级。审批卡展示目标站点、具体操作和有效期，隐藏内部编号。</li><li>仅在本次任务和同一主域内合并授权，任务结束即失效。已记住的站点可在设置里撤销。</li><li>预演在不可逆操作执行前停下，展示目标与影响，等待人工决定。</li></ul><table class="spec-table risk"><thead><tr><th scope="col">等级</th><th scope="col">操作</th><th scope="col">授权方式</th></tr></thead><tbody>
-        <tr><td data-col="等级">R0 只读</td><td data-col="操作">打开、滚动、阅读页面</td><td data-col="授权方式">直接执行，保留操作记录</td></tr>
-        <tr><td data-col="等级">R1 交互</td><td data-col="操作">输入关键词、筛选、排序</td><td data-col="授权方式">本次任务同一主域只确认一次</td></tr>
-        <tr><td data-col="等级">R2 高危</td><td data-col="操作">永久删除、支付、提交、外发</td><td data-col="授权方式">逐步确认，任务授权不覆盖</td></tr>
-      </tbody></table></div>
-            <h3>交互原型</h3><div class="mock"><div id="approve"><strong>允许在 *.bilibili.com 上筛选网课？</strong><p>搜索 Python → 按播放量排序 → 筛选 60 分钟以上 → 打开首条视频</p><div class="options"><button id="deny">拒绝</button><button id="allow" class="primary">本次任务放行</button></div><output aria-live="polite"></output></div></div>
-            <h3>验收标准（AC）</h3><ul class="ac"><li>默认审批模式下冷启动 B 站四步筛选，选本次放行后弹窗从 6 次降至 1 次。</li><li>审批卡不出现内部元素编号。已授权的任务遇到删除、提交仍须单独确认。</li><li>含永久删除步骤的预演全部停在执行前，测试数据保持不变。</li></ul>
-          </div>
-        </details>
-        <details id="FR-04">
-          <summary><span>FR-04</span>回放入口与重复执行成本<i data-icon="right"></i></summary>
-          <div class="spec">
-            <h3>现状痛点</h3><p>直接用斜杠调用时，两次都没追问缺失参数。自然语言带参回放 3 次均成功，单次上下文约 15k–35k tokens。</p>
-            <h3>产品方案</h3><div><ul><li>选中技能就展开行内参数，缺少必填值时阻止运行。保存后清除残留斜杠。</li><li>允许在最后一步接入视频总结或论文摘要。只对已经打开的目标页执行。</li><li>重复执行优先按网址、按钮文字和角色定位。界面变化或目标有歧义时再请视觉语言模型识别，确认成功后更新定位信息。</li></ul></div>
-            <h3>交互原型</h3><div class="mock"><form id="shortcut"><label for="keywords">按标题检索论文</label><div class="options"><b>/arxiv</b><input id="keywords" aria-label="关键词" value="Multimodal RAG" required maxlength="48"><input id="request" value="中文精读前 3 篇" aria-label="附加要求" maxlength="48"><button class="primary" type="submit">预演</button></div><output aria-live="polite"></output></form></div>
-            <h3>验收标准（AC）</h3><ul class="ac"><li>从斜杠菜单选择带参技能时立即显示参数，空关键词不能运行，保存后无残留斜杠。</li><li>更换关键词并勾选总结后，能获得当前视频大纲或前 3 篇论文的中文摘要。</li><li>未改版页面复跑的快速定位命中率达到 75%，平均用量下降至少 60%。改版测试台仍可导出 INV-999。</li></ul>
-          </div>
-        </details>
-        <details id="FR-05">
-          <summary><span>FR-05</span>技能导出与 Kimi Code 同步<i data-icon="right"></i></summary>
-          <div class="spec">
-            <h3>现状痛点</h3><p>对照浏览器保存记录与本机 Kimi Code 技能目录，录制的检索技能没有同步到本地。</p>
-            <h3>产品方案</h3><div><ul><li>导出标准 SKILL.md，保留步骤、参数结构和风险标记，移除敏感值与 Cookie。</li><li>检测到 WebBridge 已连接且用户开启同步后，才写入本机技能目录。未连接时可单独导出。</li><li>只读检索可设置定时巡检。含提交、删除等操作的技能禁用定时并解释原因。</li></ul></div>
-            <h3>交互原型</h3><div class="mock"><div id="schedule"><strong>定时巡检资格</strong><div class="options"><button data-step="0">每周检索论文</button><button data-step="1">检索后提交表单</button></div><output aria-live="polite"></output></div></div>
-            <h3>验收标准（AC）</h3><ul class="ac"><li>Kimi Code 可以加载导出的 SKILL.md，文件不含个人信息明文或 Cookie。</li><li>桥接已连接时，点击同步后 3 秒内本地可见且可调用。</li><li>含提交或删除的技能无法启用定时运行，界面给出禁用原因。</li></ul>
-          </div>
-        </details>
+      </article>
+      <article>
+        <button class="proof" id="proof" aria-label="放大查看筛选设置">
+          <img src="assets/kimi-report/fig5_hf_overparam.png" alt="保存技能时出现的筛选项">
+          <span>要换的只有搜索词 <i data-icon="zoom"></i></span>
+        </button>
+        <div><h3>只想换个词，却得先填答案</h3>
+          <p>我想找下载量第一的模型，回放前却要先填模型名。</p>
+          <p>搜索词会换，排序习惯不变。第一名应该由工具去查。</p>
+          <details><summary>下次怎么用</summary><p>比如查「近 7 天热门中文模型」，我只想把「翻译」换成「语音」，保留时段、语言和排序。</p></details>
         </div>
-      </section>
-      <section id="verification">
-        <h2>五、验收指标与边界风险</h2>
-        <p>用相同输入和页面版本复测，再扩大样本验证目标。下表基线来自本次测试，目标为改版后的验收条件。</p>
-        <table class="spec-table verification"><thead><tr><th scope="col">指标</th><th scope="col">实测基线</th><th scope="col">改版目标</th></tr></thead><tbody>
-        <tr><td data-col="指标">新标签页续录成功率</td><td data-col="实测基线">0%（0/3）</td><td data-col="改版目标">≥ 95%</td></tr>
-        <tr><td data-col="指标">含问号的网址步骤完整率</td><td data-col="实测基线">0%（0/2）</td><td data-col="改版目标">100%</td></tr>
-        <tr><td data-col="指标">按排名正确打开首项</td><td data-col="实测基线">50%（2/4）</td><td data-col="改版目标">≥ 90%，可切换选择策略</td></tr>
-        <tr><td data-col="指标">默认审批下的四步回放</td><td data-col="实测基线">6 次打断</td><td data-col="改版目标">无高危操作时 ≤ 1 次</td></tr>
-        <tr><td data-col="指标">不可逆操作强制拦截率</td><td data-col="实测基线">0%</td><td data-col="改版目标">100%</td></tr>
-        <tr><td data-col="指标">页面未改版时的复跑用量</td><td data-col="实测基线">单次回放约 15k–35k tokens</td><td data-col="改版目标">优先本地定位，平均用量下降 ≥ 60%</td></tr>
-      </tbody></table>
-        <ul><li>遇到跨域受限的 iframe 或验证码，说明限制并暂停，交还用户处理。</li>
-          <li>定时巡检只开放给只读检索技能，设置最小执行间隔，避免对目标站点发起高频请求。</li></ul>
-      </section>
-    </article>
+      </article>
+    </section>
+    <section class="changes">
+      <h2>我会改这 3 件事</h2>
+      <div class="three">
+        <article><h3>跟着任务录</h3>
+          <p>现在<span>换页就断。</span></p><p>改后<span>跨站续录，右上角列出相关页面，点「结束」才停。</span></p>
+        </article>
+        <article><h3>运行前一次确认</h3>
+          <p>现在<span>每走一步都弹窗。</span></p><p>改后<span>先列网站和动作，浏览筛选一次放行。登录、发布、提交表单或付款再问。</span></p>
+        </article>
+        <article><h3>只问会变的词</h3>
+          <p>现在<span>重用时得猜该改哪项。</span></p><p>改后<span>录完高亮搜索词和筛选项，勾选要换的，下次只填新词就能跑。</span></p>
+        </article>
+      </div>
+    </section>
+    <section class="sources" aria-label="实测资料">
+      <a class="btn" href="assets/kimi-report/Kimi把操作录成技能_产品体验与改版方案.docx" download><i data-icon="download"></i>下载详细实测备份（Word 版）</a>
+      <details><summary>查看本次体验覆盖的 7 个真实网站</summary><p>arXiv · 哔哩哔哩 · GitHub · 力扣 · Hugging Face · 中国大学 MOOC · Hacker News</p></details>
+    </section>
   </main>
   <footer class="wrap"></footer>
-  <dialog aria-label="查看大图" aria-describedby="caption" id="viewer">
+  <dialog aria-label="放大查看" aria-describedby="caption" id="viewer">
     <div class="light-tools"><span id="caption"></span><div>
       <button id="zoom" title="切换原图尺寸" aria-label="切换原图尺寸"><i data-icon="zoom"></i></button>
       <button id="close" title="关闭" aria-label="关闭"><i data-icon="close"></i></button>
